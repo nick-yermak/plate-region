@@ -1,6 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { contrastRatio, parseCssColor } from './support/contrast';
+import {
+  contrastRatio,
+  parseCssColor,
+  THEME_SCHEMES,
+} from './support/contrast';
 
 /** One plate per voivodeship primary letter (first county code). */
 const ONE_PER_VOIVODESHIP = [
@@ -118,31 +122,34 @@ test('map-country-button-contrast', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/plate/DW%2012345');
   const map = await countryMap(page);
   const button = map.locator('svg.voivodeship-button path[role="button"]');
-  await button.focus();
-  const colours = await map.evaluate((root) => {
-    const path = root.querySelector(
-      'svg.voivodeship-button path[role="button"]',
-    );
-    const land = [...root.querySelectorAll('path.area')].find(
-      (area) =>
-        !area.classList.contains('area-filled') &&
-        !area.classList.contains('area-tinted'),
-    );
-    const tinted = root.querySelector('path.area-tinted');
-    if (path === null || land === undefined || tinted === null) {
-      throw new Error('button, land or tint missing');
-    }
-    return {
-      stroke: getComputedStyle(path).stroke,
-      land: getComputedStyle(land).fill,
-      tint: getComputedStyle(tinted).fill,
-    };
-  });
-  const stroke = parseCssColor(colours.stroke);
-  const land = parseCssColor(colours.land);
-  const tint = parseCssColor(colours.tint);
-  expect(contrastRatio(stroke, land)).toBeGreaterThanOrEqual(3);
-  expect(contrastRatio(stroke, tint)).toBeGreaterThanOrEqual(3);
+  for (const scheme of THEME_SCHEMES) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await button.focus();
+    const colours = await map.evaluate((root) => {
+      const path = root.querySelector(
+        'svg.voivodeship-button path[role="button"]',
+      );
+      const land = [...root.querySelectorAll('path.area')].find(
+        (area) =>
+          !area.classList.contains('area-filled') &&
+          !area.classList.contains('area-tinted'),
+      );
+      const tinted = root.querySelector('path.area-tinted');
+      if (path === null || land === undefined || tinted === null) {
+        throw new Error('button, land or tint missing');
+      }
+      return {
+        stroke: getComputedStyle(path).stroke,
+        land: getComputedStyle(land).fill,
+        tint: getComputedStyle(tinted).fill,
+      };
+    });
+    const stroke = parseCssColor(colours.stroke);
+    const land = parseCssColor(colours.land);
+    const tint = parseCssColor(colours.tint);
+    expect(contrastRatio(stroke, land)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(stroke, tint)).toBeGreaterThanOrEqual(3);
+  }
 });
 
 async function expectLabelsClear(

@@ -18,8 +18,11 @@
 @menu-highlight-color: @blue-7;
 @header-brand-color: @blue-7;
 @border-radius-base: 6px;
-// Map strokes on #141414: gray-7 is the smallest palette grey ≥ 3:1 (~5.5:1).
-@pr-map-line: #8c8c8c;
+// Map strokes on #141414: #737373 keeps ≥ 3:1 without the former bright border (D-61 Update #178).
+@pr-map-line: #737373;
+@pr-map-line-faint: @border-color-split;
+// Car silhouette fill (D-54 Update #178); greyer than white so the body does not dominate the card.
+@pr-car-body: #a6a6a6;
 // Self-hosted Inter plus metric-matched fallback, then the library default stack (D-56).
 @font-family:
   Inter,

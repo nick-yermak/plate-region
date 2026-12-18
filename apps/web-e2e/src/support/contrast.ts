@@ -1,9 +1,46 @@
+import type { Page } from '@playwright/test';
+
 export type Rgba = {
   readonly r: number;
   readonly g: number;
   readonly b: number;
   readonly a: number;
 };
+
+/** Themes the app follows via `prefers-color-scheme` / theme links (D-28). */
+export const THEME_SCHEMES = ['light', 'dark'] as const;
+
+export type ThemeScheme = (typeof THEME_SCHEMES)[number];
+
+/**
+ * Resolves a CSS colour (literal or `var(--pr-…)`) to a computed rgb(a) string
+ * in the page, so contrast checks use browser values rather than Less sources.
+ * A missing custom property throws instead of falling back to the inherited colour.
+ */
+export async function resolveCssColor(
+  page: Page,
+  value: string,
+): Promise<Rgba> {
+  const computed = await page.evaluate((token) => {
+    const varMatch = /^var\(\s*(--[\w-]+)\s*\)$/.exec(token);
+    if (varMatch !== null) {
+      const name = varMatch[1] as string;
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue(name)
+        .trim();
+      if (raw === '') {
+        throw new Error(`token ${name} is not defined`);
+      }
+    }
+    const probe = document.createElement('span');
+    probe.style.color = token;
+    document.body.appendChild(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  }, value);
+  return parseCssColor(computed);
+}
 
 export function parseCssColor(value: string): Rgba {
   const match = value.match(

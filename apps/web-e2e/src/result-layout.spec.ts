@@ -1,6 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { composeOver, contrastRatio, parseCssColor } from './support/contrast';
+import {
+  composeOver,
+  contrastRatio,
+  parseCssColor,
+  THEME_SCHEMES,
+} from './support/contrast';
 
 async function boxOf(locator: Locator): Promise<{
   x: number;
@@ -266,7 +271,7 @@ test('result-actions', { tag: '@desktop' }, async ({ page }) => {
       'important',
     );
   });
-  for (const scheme of ['light', 'dark'] as const) {
+  for (const scheme of THEME_SCHEMES) {
     await page.emulateMedia({ colorScheme: scheme });
     const { rest, hover } = await primaryContrast(page, button);
     expect(rest).toBeGreaterThanOrEqual(4.5);
@@ -325,6 +330,54 @@ test('result-layout-breakpoint', { tag: '@desktop' }, async ({ page }) => {
   ).toBeLessThanOrEqual(0.5);
 });
 
+test('result-car-contrast', { tag: '@desktop' }, async ({ page }) => {
+  await page.goto('/plate/GMB%202397T');
+  const car = page.locator('app-car-illustration');
+  await expect(car).toBeVisible();
+  const bodyByTheme: Record<string, string> = {};
+  for (const scheme of THEME_SCHEMES) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const measured = await car.evaluate((root) => {
+      const body = root.querySelector('.car-body');
+      const line = root.querySelector('.car-line');
+      const plateFrame = root.querySelector('app-plate-frame');
+      const plateFace = root.querySelector('.plate-body');
+      if (body === null || line === null) {
+        throw new Error('car body or line missing');
+      }
+      if (plateFrame === null || plateFace === null) {
+        throw new Error('plate frame or face missing');
+      }
+      return {
+        body: getComputedStyle(body).fill,
+        line: getComputedStyle(line).fill,
+        plateText: getComputedStyle(plateFrame).color,
+        plateFace: getComputedStyle(plateFace).fill,
+        card: getComputedStyle(root.closest('app-card') ?? document.body)
+          .backgroundColor,
+      };
+    });
+    const body = parseCssColor(measured.body);
+    const line = parseCssColor(measured.line);
+    const plateText = parseCssColor(measured.plateText);
+    const plateFace = parseCssColor(measured.plateFace);
+    const lineRatio = contrastRatio(line, body);
+    const plateRatio = contrastRatio(plateText, plateFace);
+    console.log(`result-car-contrast-${scheme}`, {
+      body: measured.body,
+      line: measured.line,
+      lineRatio,
+      plateRatio,
+      bodyVsCard: contrastRatio(body, parseCssColor(measured.card)),
+    });
+    expect(lineRatio).toBeGreaterThanOrEqual(3);
+    expect(plateRatio).toBeGreaterThanOrEqual(4.5);
+    bodyByTheme[scheme] = measured.body;
+  }
+  // Body fill must follow the theme token (D-54 Update #178).
+  expect(bodyByTheme['dark']).not.toBe(bodyByTheme['light']);
+});
+
 test('result-card-contrast', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/plate/GMB%202397T');
   const card = page.locator('app-card.card-info').filter({
@@ -332,7 +385,7 @@ test('result-card-contrast', { tag: '@desktop' }, async ({ page }) => {
   });
   await expect(card).toHaveCount(1);
   await expect(card.locator('app-map-backdrop')).toHaveCount(1);
-  for (const scheme of ['light', 'dark'] as const) {
+  for (const scheme of THEME_SCHEMES) {
     await page.emulateMedia({ colorScheme: scheme });
     const measured = await card.evaluate((el) => {
       const style = getComputedStyle(el);
