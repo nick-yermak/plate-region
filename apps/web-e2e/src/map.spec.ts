@@ -1,6 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { contrastRatio, parseCssColor } from './support/contrast';
+import {
+  contrastRatio,
+  parseCssColor,
+  resolveCssColor,
+  THEME_SCHEMES,
+} from './support/contrast';
 
 async function boxOf(locator: Locator): Promise<{
   x: number;
@@ -171,12 +176,20 @@ test('map-result-powiat-highlight', { tag: '@desktop' }, async ({ page }) => {
     map.locator('.seat-label-wide', { hasText: 'Wrocław (DW)' }),
   ).toBeVisible();
 
-  const lightRatios = await expectMapContrast(page, map);
-  // Measured ratios are logged for the G5 report (land = unfilled fill).
-  console.log('map-dialog-contrast-light', lightRatios);
-  await page.emulateMedia({ colorScheme: 'dark' });
-  const darkRatios = await expectMapContrast(page, map);
-  console.log('map-dialog-contrast-dark', darkRatios);
+  for (const scheme of THEME_SCHEMES) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const ratios = await expectMapContrast(page, map);
+    const line = await resolveCssColor(page, 'var(--pr-map-line)');
+    const land = await resolveCssColor(page, 'var(--pr-map-land)');
+    const highlight = await resolveCssColor(page, 'var(--pr-map-highlight)');
+    expect(contrastRatio(line, land)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(highlight, land)).toBeGreaterThanOrEqual(3);
+    // Measured ratios are logged for the G5 report (land = unfilled fill).
+    console.log(`map-dialog-contrast-${scheme}`, ratios, {
+      tokenLine: contrastRatio(line, land),
+      tokenHighlight: contrastRatio(highlight, land),
+    });
+  }
 });
 
 test('map-result-warsaw-districts', { tag: '@desktop' }, async ({ page }) => {
@@ -246,9 +259,15 @@ test('map-country-desktop', { tag: '@desktop' }, async ({ page }) => {
     .first()
     .evaluate((el) => getComputedStyle(el).fontSize);
   expect(fontSize).toBe('12px');
-  await expectCountryContrast(page);
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expectCountryContrast(page);
+  for (const scheme of THEME_SCHEMES) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expectCountryContrast(page);
+    const line = await resolveCssColor(page, 'var(--pr-map-line)');
+    const land = await resolveCssColor(page, 'var(--pr-map-land)');
+    const highlight = await resolveCssColor(page, 'var(--pr-map-highlight)');
+    expect(contrastRatio(line, land)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(highlight, land)).toBeGreaterThanOrEqual(3);
+  }
 });
 
 test('map-country-mobile', { tag: '@mobile' }, async ({ page }) => {

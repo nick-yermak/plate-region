@@ -1,9 +1,6 @@
-@import (reference) 'ng-zorro-antd/style/themes/default.less';
-
 // Ant Design / NG-ZORRO Gray 9 (#434343); not exported as a Less var in this package.
 @gray-9: #434343;
 
-@car-body: @white;
 @car-line: @gray-9;
 
 :host {
@@ -21,7 +18,7 @@ svg {
 }
 
 .car-body {
-  fill: @car-body;
+  fill: var(--pr-car-body);
 }
 
 .car-line {
