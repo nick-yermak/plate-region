@@ -60,20 +60,3 @@
     </div>
   }
 </dl>
-<div class="actions">
-  <ng-content />
-  <a
-    nz-button
-    nzType="default"
-    [routerLink]="['/voivodeship', reading().link.slug]"
-    [fragment]="reading().link.fragment"
-  >
-    <span
-      nz-icon
-      nzType="unordered-list"
-      nzTheme="outline"
-      aria-hidden="true"
-    ></span>
-    {{ 'plate.reading.codesLink' | transloco }}
-  </a>
-</div>

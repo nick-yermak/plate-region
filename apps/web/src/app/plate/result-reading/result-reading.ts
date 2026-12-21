@@ -1,5 +1,3 @@
-import { RouterLink } from '@angular/router';
-import { NzButtonComponent } from 'ng-zorro-antd/button';
 import { Component, computed, input } from '@angular/core';
 import { TranslocoPipe, translateObjectSignal } from '@jsverse/transloco';
 import { NzIconDirective, provideNzIconsPatch } from 'ng-zorro-antd/icon';
@@ -11,19 +9,17 @@ import {
   BankOutline,
   CarOutline,
   EnvironmentOutline,
-  UnorderedListOutline,
 } from '../plate-icons';
 
 @Component({
   selector: 'app-result-reading',
-  imports: [NzButtonComponent, NzIconDirective, RouterLink, TranslocoPipe],
+  imports: [NzIconDirective, TranslocoPipe],
   providers: [
     provideNzIconsPatch([
       ApartmentOutline,
       BankOutline,
       CarOutline,
       EnvironmentOutline,
-      UnorderedListOutline,
     ]),
   ],
   templateUrl: './result-reading.html',

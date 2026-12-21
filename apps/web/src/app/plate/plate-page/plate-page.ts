@@ -27,6 +27,7 @@ import { plateDisplayText, resultPlateCode, resultView } from '../result-view';
 import { CarIllustrationComponent } from '../car-illustration/car-illustration';
 import { VoivodeshipCardComponent } from '../voivodeship-card/voivodeship-card';
 import { MapDialogOpenButtonComponent } from '../map-dialog-open-button/map-dialog-open-button';
+import { VoivodeshipCodesLinkComponent } from '../voivodeship-codes-link/voivodeship-codes-link';
 import { VoivodeshipMapDialogComponent } from '../voivodeship-map-dialog/voivodeship-map-dialog';
 
 function isWarsawLoaded(
@@ -49,6 +50,7 @@ function isWarsawLoaded(
     RouterLink,
     TranslocoPipe,
     VoivodeshipCardComponent,
+    VoivodeshipCodesLinkComponent,
     // Listed for the @defer block; the bundler loads it only when deferred.
     VoivodeshipMapDialogComponent,
   ],
