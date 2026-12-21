@@ -227,6 +227,34 @@ test('result-layout-tablet', { tag: '@tablet' }, async ({ page }) => {
   expect(carBox.width).toBeLessThanOrEqual(640);
 });
 
+function carCardOf(page: Page): Locator {
+  return page.locator('app-card').filter({
+    has: page.locator('app-car-illustration'),
+  });
+}
+
+function mapButtonOf(carCard: Locator): Locator {
+  return carCard.locator('button.map-dialog-open');
+}
+
+function codesLinkOf(carCard: Locator): Locator {
+  return carCard.getByRole('link', { name: 'Codes in the voivodeship' });
+}
+
+function expectBoxInside(
+  inner: { x: number; y: number; width: number; height: number },
+  outer: { x: number; y: number; width: number; height: number },
+): void {
+  expect(inner.x).toBeGreaterThanOrEqual(outer.x - 0.5);
+  expect(inner.y).toBeGreaterThanOrEqual(outer.y - 0.5);
+  expect(inner.x + inner.width).toBeLessThanOrEqual(
+    outer.x + outer.width + 0.5,
+  );
+  expect(inner.y + inner.height).toBeLessThanOrEqual(
+    outer.y + outer.height + 0.5,
+  );
+}
+
 test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
   await page.goto('/plate/GMB%202397T');
   const noHorizontalScroll = await page.evaluate(() => {
@@ -235,7 +263,7 @@ test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
   });
   expect(noHorizontalScroll).toBe(true);
   // Card narrower than 28.25rem: reading above car.
-  const { car, list } = await expectVerticalCardOrder(page);
+  const { carCard, car, list } = await expectVerticalCardOrder(page);
   expect(car.y).toBeGreaterThan(list.y + list.height - 1);
   const mapInner = await boxOf(page.locator('.country-map-box'));
   expect(Math.abs(mapInner.width - 328)).toBeLessThanOrEqual(0.5);
@@ -243,6 +271,13 @@ test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
   if (viewport === null) {
     throw new Error('viewport missing');
   }
+  const map = await boxOf(mapButtonOf(carCard));
+  const codes = await boxOf(codesLinkOf(carCard));
+  expect(map.y).toBeGreaterThanOrEqual(car.y + car.height - 0.5);
+  const cardBox = await boxOf(carCard);
+  expectBoxInside(map, cardBox);
+  expectBoxInside(codes, cardBox);
+  expect(codes.y).toBeGreaterThan(map.y + map.height - 1);
   for (const locator of [
     page.getByRole('link', { name: 'Codes in the voivodeship' }),
     page.locator('button.map-dialog-open'),
@@ -252,6 +287,99 @@ test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
     expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 0.5);
   }
 });
+
+for (const width of [1199, 1440, 1920] as const) {
+  test(`result-actions-row-${width}`, { tag: '@desktop' }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/plate/GMB%202397T');
+    const carCard = carCardOf(page);
+    const map = await boxOf(mapButtonOf(carCard));
+    const codes = await boxOf(codesLinkOf(carCard));
+    const reading = await boxOf(carCard.locator('app-result-reading'));
+    const car = await boxOf(carCard.locator('app-car-illustration'));
+    const card = await boxOf(carCard);
+    expect(Math.abs(map.y - codes.y)).toBeLessThanOrEqual(0.5);
+    expect(map.y).toBeGreaterThanOrEqual(
+      Math.max(reading.y + reading.height, car.y + car.height) - 0.5,
+    );
+    expect(codes.x + codes.width).toBeLessThanOrEqual(
+      card.x + card.width + 0.5,
+    );
+  });
+}
+
+test(
+  `result-actions-wrap-${RESULT_W_SBS}`,
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: RESULT_W_SBS, height: 900 });
+    await page.goto('/plate/GMB%202397T');
+    const carCard = carCardOf(page);
+    const map = await boxOf(mapButtonOf(carCard));
+    const codes = await boxOf(codesLinkOf(carCard));
+    const card = await boxOf(carCard);
+    expect(codes.y).toBeGreaterThan(map.y + map.height - 1);
+    expectBoxInside(map, card);
+    expectBoxInside(codes, card);
+  },
+);
+
+function actionsRowOf(carCard: Locator): Locator {
+  return carCard.locator('.car-card-body > .actions');
+}
+
+test(
+  'result-actions-states-two-readings',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/plate/WOO1A');
+    const carCard = carCardOf(page);
+    const car = await boxOf(carCard.locator('app-car-illustration'));
+    const map = await boxOf(mapButtonOf(carCard));
+    expect(map.y).toBeGreaterThanOrEqual(car.y + car.height - 0.5);
+    await expect(codesLinkOf(carCard)).toHaveCount(2);
+    await expect(codesLinkOf(actionsRowOf(carCard))).toHaveCount(0);
+    await expect(mapButtonOf(actionsRowOf(carCard))).toHaveCount(1);
+    await expect(
+      carCard.locator('app-result-reading + app-voivodeship-codes-link'),
+    ).toHaveCount(2);
+  },
+);
+
+test(
+  'result-actions-states-incomplete',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/plate/GMB3837');
+    const carCard = carCardOf(page);
+    const car = await boxOf(carCard.locator('app-car-illustration'));
+    const map = await boxOf(mapButtonOf(carCard));
+    expect(map.y).toBeGreaterThanOrEqual(car.y + car.height - 0.5);
+    const actions = actionsRowOf(carCard);
+    await expect(mapButtonOf(actions)).toHaveCount(1);
+    await expect(codesLinkOf(actions)).toHaveCount(1);
+  },
+);
+
+test(
+  'result-actions-states-candidates',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/plate/GK');
+    const carCard = carCardOf(page);
+    await expect(carCard.locator('app-candidates-list')).toHaveCount(1);
+    await expect(carCard.locator('app-result-reading')).toHaveCount(0);
+    const car = await boxOf(carCard.locator('app-car-illustration'));
+    const map = await boxOf(mapButtonOf(carCard));
+    expect(map.y).toBeGreaterThanOrEqual(car.y + car.height - 0.5);
+    const actions = actionsRowOf(carCard);
+    await expect(mapButtonOf(actions)).toHaveCount(1);
+    await expect(codesLinkOf(actions)).toHaveCount(0);
+  },
+);
 
 test('result-actions', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/plate/GMB%202397T');

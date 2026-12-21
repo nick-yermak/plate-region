@@ -1,0 +1,14 @@
+<a
+  nz-button
+  nzType="default"
+  [routerLink]="['/voivodeship', link().slug]"
+  [fragment]="link().fragment"
+>
+  <span
+    nz-icon
+    nzType="unordered-list"
+    nzTheme="outline"
+    aria-hidden="true"
+  ></span>
+  {{ 'plate.reading.codesLink' | transloco }}
+</a>

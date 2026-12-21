@@ -47,46 +47,22 @@
                 <app-result-reading
                   [reading]="page.readings[0]"
                   [language]="language()"
-                >
-                  @if (mapTarget(); as target) {
-                    <app-map-dialog-open-button
-                      #mapDialogButton
-                      [filled]="!!target.filled"
-                      (openClick)="openMapDialog('card')"
-                    />
-                  }
-                </app-result-reading>
+                />
               } @else {
                 @for (reading of page.readings; track $index) {
                   <app-result-reading
                     [reading]="reading"
                     [language]="language()"
                   />
+                  <app-voivodeship-codes-link [link]="reading.link" />
                 }
-                <div class="actions">
-                  @if (mapTarget(); as target) {
-                    <app-map-dialog-open-button
-                      #mapDialogButton
-                      [filled]="!!target.filled"
-                      (openClick)="openMapDialog('card')"
-                    />
-                  }
-                </div>
               }
             } @else if (page.kind === 'incomplete') {
               <p class="note">{{ page.noteKey | transloco }}</p>
               <app-result-reading
                 [reading]="page.reading"
                 [language]="language()"
-              >
-                @if (mapTarget(); as target) {
-                  <app-map-dialog-open-button
-                    #mapDialogButton
-                    [filled]="!!target.filled"
-                    (openClick)="openMapDialog('card')"
-                  />
-                }
-              </app-result-reading>
+              />
               @if (page.withoutRegion2) {
                 <p>{{ 'plate.candidates.withoutRegion2' | transloco }}</p>
               }
@@ -99,20 +75,25 @@
                 [link]="page.link"
                 [language]="language()"
               />
-              <div class="actions">
-                @if (mapTarget(); as target) {
-                  <app-map-dialog-open-button
-                    #mapDialogButton
-                    [filled]="!!target.filled"
-                    (openClick)="openMapDialog('card')"
-                  />
-                }
-              </div>
             }
           </div>
           <app-car-illustration>
             <app-plate [plate]="plateText()" />
           </app-car-illustration>
+          @if (mapTarget() || rowCodesLink()) {
+            <div class="actions">
+              @if (mapTarget(); as target) {
+                <app-map-dialog-open-button
+                  #mapDialogButton
+                  [filled]="!!target.filled"
+                  (openClick)="openMapDialog('card')"
+                />
+              }
+              @if (rowCodesLink(); as link) {
+                <app-voivodeship-codes-link [link]="link" />
+              }
+            </div>
+          }
         </div>
       </app-card>
       @if (voivodeshipCard(); as card) {

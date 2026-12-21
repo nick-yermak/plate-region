@@ -386,7 +386,7 @@ describe('PlatePage', () => {
   it('shows two reading links and one map button for the ambiguous example', async () => {
     const fixture = await renderPage('WOO1A');
     const root = fixture.nativeElement as HTMLElement;
-    const links = root.querySelectorAll('app-result-reading a.ant-btn');
+    const links = root.querySelectorAll('app-voivodeship-codes-link a.ant-btn');
     expect(links).toHaveLength(2);
     expect(root.querySelectorAll('app-voivodeship-card')).toHaveLength(1);
     const mapButtons = root.querySelectorAll('app-map-dialog-open-button');

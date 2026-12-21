@@ -11,12 +11,12 @@ import {
   viewChild,
 } from '@angular/core';
 
-import type { LoadedMap } from '../plate.types';
 import { countryMapView } from '../../shared/map/map-view';
 import { CardComponent } from '../../shared/card/card/card';
 import { pathViewBox } from '../../shared/map/path-view-box';
 import { voivodeshipCardView } from '../voivodeship-card-view';
 import { PlateComponent } from '../../shared/plate/plate/plate';
+import type { LoadedMap, VoivodeshipLink } from '../plate.types';
 import { LanguageService } from '../../language/language.service';
 import { RESULT_MAP_LOADER, resultMapTarget } from '../result-map';
 import { MapBackdrop } from '../../shared/map/map-backdrop/map-backdrop';
@@ -27,6 +27,7 @@ import { plateDisplayText, resultPlateCode, resultView } from '../result-view';
 import { CarIllustrationComponent } from '../car-illustration/car-illustration';
 import { VoivodeshipCardComponent } from '../voivodeship-card/voivodeship-card';
 import { MapDialogOpenButtonComponent } from '../map-dialog-open-button/map-dialog-open-button';
+import { VoivodeshipCodesLinkComponent } from '../voivodeship-codes-link/voivodeship-codes-link';
 import { VoivodeshipMapDialogComponent } from '../voivodeship-map-dialog/voivodeship-map-dialog';
 
 function isWarsawLoaded(
@@ -49,6 +50,7 @@ function isWarsawLoaded(
     RouterLink,
     TranslocoPipe,
     VoivodeshipCardComponent,
+    VoivodeshipCodesLinkComponent,
     // Listed for the @defer block; the bundler loads it only when deferred.
     VoivodeshipMapDialogComponent,
   ],
@@ -71,6 +73,17 @@ export class PlatePage {
   protected readonly plateText = computed(() => plateDisplayText(this.plate()));
 
   protected readonly mapTarget = computed(() => resultMapTarget(this.plate()));
+
+  protected readonly rowCodesLink = computed<VoivodeshipLink | null>(() => {
+    const page = this.view();
+    if (page.kind === 'readings' && page.readings.length === 1) {
+      return page.readings[0].link;
+    }
+    if (page.kind === 'incomplete') {
+      return page.reading.link;
+    }
+    return null;
+  });
 
   protected readonly voivodeshipCard = computed(() => {
     const target = this.mapTarget();

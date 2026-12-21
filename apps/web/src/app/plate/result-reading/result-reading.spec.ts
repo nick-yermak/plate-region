@@ -1,5 +1,3 @@
-import { Component } from '@angular/core';
-import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -66,7 +64,6 @@ describe('ResultReadingComponent', () => {
         ResultReadingComponent,
         TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
       ],
-      providers: [provideRouter([])],
     }).compileComponents();
     TestBed.inject(TranslocoService).setActiveLang(language);
     const fixture = TestBed.createComponent(ResultReadingComponent);
@@ -148,63 +145,6 @@ describe('ResultReadingComponent', () => {
       const icon = row.querySelector('.anticon[aria-hidden="true"]');
       expect(icon).not.toBeNull();
     }
-  });
-
-  it('links with the codes button name and a fragment', async () => {
-    const fixture = await render(cityReading);
-    const root = fixture.nativeElement as HTMLElement;
-    const link = root.querySelector<HTMLAnchorElement>('a.ant-btn');
-    expect(link?.classList.contains('ant-btn')).toBe(true);
-    expect(link?.getAttribute('href')).toBe('/voivodeship/dolnoslaskie#DW');
-    expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toContain(
-      testingText('en', 'plate.reading.codesLink'),
-    );
-  });
-
-  it('links without a fragment', async () => {
-    const fixture = await render(voivodeshipOnlyReading);
-    const root = fixture.nativeElement as HTMLElement;
-    const link = root.querySelector<HTMLAnchorElement>('a.ant-btn');
-    expect(link?.getAttribute('href')).toBe('/voivodeship/mazowieckie');
-    expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toContain(
-      testingText('en', 'plate.reading.codesLink'),
-    );
-  });
-
-  it('renders projected content before the codes link', async () => {
-    @Component({
-      imports: [ResultReadingComponent],
-      template: `
-        <app-result-reading [reading]="reading" [language]="'en'">
-          <button type="button" class="projected">Map</button>
-        </app-result-reading>
-      `,
-    })
-    class HostComponent {
-      readonly reading = cityReading;
-    }
-
-    await TestBed.configureTestingModule({
-      imports: [
-        HostComponent,
-        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
-      ],
-      providers: [provideRouter([])],
-    }).compileComponents();
-    const fixture = TestBed.createComponent(HostComponent);
-    await fixture.whenStable();
-    const root = fixture.nativeElement as HTMLElement;
-    const projected = root.querySelector('.projected');
-    const link = root.querySelector('a.ant-btn');
-    expect(projected).not.toBeNull();
-    expect(link).not.toBeNull();
-    if (!projected || !link) {
-      return;
-    }
-    expect(
-      projected.compareDocumentPosition(link) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
   });
 
   it('renders the reading caption as an h2', async () => {
