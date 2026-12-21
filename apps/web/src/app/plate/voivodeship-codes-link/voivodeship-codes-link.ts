@@ -4,8 +4,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
 import { NzIconDirective, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 
-import type { ReadingView } from '../plate.types';
 import { UnorderedListOutline } from '../plate-icons';
+import type { VoivodeshipLink } from '../plate.types';
 
 @Component({
   selector: 'app-voivodeship-codes-link',
@@ -14,5 +14,5 @@ import { UnorderedListOutline } from '../plate-icons';
   templateUrl: './voivodeship-codes-link.html',
 })
 export class VoivodeshipCodesLinkComponent {
-  readonly link = input.required<ReadingView['link']>();
+  readonly link = input.required<VoivodeshipLink>();
 }

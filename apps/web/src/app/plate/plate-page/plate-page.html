@@ -80,11 +80,7 @@
           <app-car-illustration>
             <app-plate [plate]="plateText()" />
           </app-car-illustration>
-          @if (
-            mapTarget() ||
-            (page.kind === 'readings' && page.readings.length === 1) ||
-            page.kind === 'incomplete'
-          ) {
+          @if (mapTarget() || rowCodesLink()) {
             <div class="actions">
               @if (mapTarget(); as target) {
                 <app-map-dialog-open-button
@@ -93,10 +89,8 @@
                   (openClick)="openMapDialog('card')"
                 />
               }
-              @if (page.kind === 'readings' && page.readings.length === 1) {
-                <app-voivodeship-codes-link [link]="page.readings[0].link" />
-              } @else if (page.kind === 'incomplete') {
-                <app-voivodeship-codes-link [link]="page.reading.link" />
+              @if (rowCodesLink(); as link) {
+                <app-voivodeship-codes-link [link]="link" />
               }
             </div>
           }
