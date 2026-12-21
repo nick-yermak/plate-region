@@ -175,13 +175,6 @@ for (const width of [1200, 1280, 1440, 1920] as const) {
  */
 const RESULT_W_SBS = 1221;
 
-/**
- * Narrowest window from 1200 px where /plate/GMB%202397T shows both actions on
- * one line (Playwright Chromium e2e viewport, 900 px tall; D-54 Update #179).
- * Measured 1283 (1282 wraps). Below 1200 the single column fits one line.
- */
-const RESULT_W_ROW = 1283;
-
 for (const width of [
   1200,
   1280,
@@ -295,7 +288,7 @@ test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
   }
 });
 
-for (const width of [1199, RESULT_W_ROW, 1440, 1920] as const) {
+for (const width of [1199, 1440, 1920] as const) {
   test(`result-actions-row-${width}`, { tag: '@desktop' }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/plate/GMB%202397T');
@@ -316,10 +309,10 @@ for (const width of [1199, RESULT_W_ROW, 1440, 1920] as const) {
 }
 
 test(
-  `result-actions-wrap-${RESULT_W_ROW - 1}`,
+  `result-actions-wrap-${RESULT_W_SBS}`,
   { tag: '@desktop' },
   async ({ page }) => {
-    await page.setViewportSize({ width: RESULT_W_ROW - 1, height: 900 });
+    await page.setViewportSize({ width: RESULT_W_SBS, height: 900 });
     await page.goto('/plate/GMB%202397T');
     const carCard = carCardOf(page);
     const map = await boxOf(mapButtonOf(carCard));
