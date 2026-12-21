@@ -176,9 +176,9 @@ for (const width of [1200, 1280, 1440, 1920] as const) {
 const RESULT_W_SBS = 1221;
 
 /**
- * Narrowest window where /plate/GMB%202397T shows both actions on one line
- * (Playwright Chromium e2e viewport, 900 px tall; D-54 Update #179).
- * Measured 1283 (1282 wraps). Polish from 1200 px.
+ * Narrowest window from 1200 px where /plate/GMB%202397T shows both actions on
+ * one line (Playwright Chromium e2e viewport, 900 px tall; D-54 Update #179).
+ * Measured 1283 (1282 wraps). Below 1200 the single column fits one line.
  */
 const RESULT_W_ROW = 1283;
 
@@ -284,6 +284,7 @@ test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
   const cardBox = await boxOf(carCard);
   expectBoxInside(map, cardBox);
   expectBoxInside(codes, cardBox);
+  expect(codes.y).toBeGreaterThan(map.y + map.height - 1);
   for (const locator of [
     page.getByRole('link', { name: 'Codes in the voivodeship' }),
     page.locator('button.map-dialog-open'),
@@ -294,7 +295,7 @@ test('result-layout-mobile', { tag: '@mobile' }, async ({ page }) => {
   }
 });
 
-for (const width of [1440, 1920] as const) {
+for (const width of [1199, RESULT_W_ROW, 1440, 1920] as const) {
   test(`result-actions-row-${width}`, { tag: '@desktop' }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/plate/GMB%202397T');
@@ -327,28 +328,6 @@ test(
     expect(codes.y).toBeGreaterThan(map.y + map.height - 1);
     expectBoxInside(map, card);
     expectBoxInside(codes, card);
-  },
-);
-
-test(
-  `result-actions-wrap-${RESULT_W_ROW}`,
-  { tag: '@desktop' },
-  async ({ page }) => {
-    await page.setViewportSize({ width: RESULT_W_ROW, height: 900 });
-    await page.goto('/plate/GMB%202397T');
-    const carCard = carCardOf(page);
-    const map = await boxOf(mapButtonOf(carCard));
-    const codes = await boxOf(codesLinkOf(carCard));
-    const reading = await boxOf(carCard.locator('app-result-reading'));
-    const car = await boxOf(carCard.locator('app-car-illustration'));
-    const card = await boxOf(carCard);
-    expect(Math.abs(map.y - codes.y)).toBeLessThanOrEqual(0.5);
-    expect(map.y).toBeGreaterThanOrEqual(
-      Math.max(reading.y + reading.height, car.y + car.height) - 0.5,
-    );
-    expect(codes.x + codes.width).toBeLessThanOrEqual(
-      card.x + card.width + 0.5,
-    );
   },
 );
 
