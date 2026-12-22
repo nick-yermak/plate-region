@@ -86,7 +86,7 @@ npx nx format:check --all
 npx nx format:write
 ```
 
-Libraries have a `typecheck` target because Vitest does not type-check, and the libraries have no `build` (see [D-13](docs/decisions.md)).
+Every project has a `typecheck` target: Vitest in the libraries, Playwright and Node scripts strip types without checking them (see [D-13](docs/decisions.md)).
 
 Pre-commit runs Prettier and ESLint on staged files via lint-staged. Commit messages must follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:` …); an optional Nx project scope is allowed, e.g. `feat(plate-domain): …`. Pull requests are squash-merged and the PR title becomes the commit message, so PR titles must also be Conventional Commits (see [D-16](docs/decisions.md)).
 

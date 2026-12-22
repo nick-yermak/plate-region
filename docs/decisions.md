@@ -173,6 +173,13 @@ Libraries have a `typecheck` target (`tsc --noEmit` for lib and spec tsconfigs, 
 
 Because Vitest strips types without checking them, a red test run at the TDD checkpoint does not show that the spec compiles. The checkpoint has a stub with the final types, so `typecheck` passing there shows the spec compiles (`testing.mdc`). In #36 a type error in the spec surfaced only because `typecheck` was run by hand before the implementation.
 
+**Update #165.** `web` and `web-e2e` have the target too, each with its own `command`.
+
+- `web` checks the app, spec and scripts tsconfigs. App and spec type errors already failed `build` and `test` (`@angular/build:unit-test` compiles specs with the Angular compiler, unlike the libraries' Vitest); the target adds `scripts/*.mts`, which Node runs with type stripping, and a check that needs no build. `tsc` does not check templates — `build` does.
+- `web:typecheck` depends on `i18n`: `testing-langs.ts` imports the generated dictionaries, which a clean checkout does not have.
+- `web-e2e`: Playwright strips types, so nothing checked them before; 7 errors had accumulated.
+- The `typecheck` inputs include `^default`. `dependsOn` only orders tasks; without the dependencies' files in the hash, a breaking change in a library API left the dependent project's cached result green.
+
 ### D-14 E2E browsers — Accepted (Chromium) / Planned (Epic 6)
 
 Now: Chromium only, to keep CI fast while the app is a placeholder.
