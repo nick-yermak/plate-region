@@ -7,6 +7,11 @@ import {
   waitForPlateFont,
 } from './support/plate';
 
+const TABLE_WIDTH_TOLERANCE_PX = 0.5;
+// The narrowest supported phone, and the narrowest viewport with the 160 px
+// plate (breakpoint in voivodeship-codes-table.less).
+const TIGHT_TABLE_VIEWPORTS_PX = [360, 424] as const;
+
 async function offendingPlateCodes(page: Page): Promise<string[]> {
   // Compare with clientWidth: in mobile emulation innerWidth grows with
   // overflowing content (measured 370 and 396 at a 360 viewport).
@@ -295,6 +300,24 @@ test('voivodeship-language-switch', { tag: '@desktop' }, async ({ page }) => {
   await expect(page.getByRole('main')).toContainText('30 powiatów · 64 kody');
 });
 
+// The page has 16 px side padding, so a table wider than its container can
+// still end inside the viewport: compare it with the container.
+async function codesTableOverflow(page: Page): Promise<string[]> {
+  return page
+    .locator('app-voivodeship-codes-table')
+    .evaluate((host, tolerance) => {
+      const table = host.querySelector('table');
+      if (table === null) {
+        throw new Error('codes table missing');
+      }
+      const tableWidth = table.getBoundingClientRect().width;
+      const hostWidth = host.getBoundingClientRect().width;
+      return tableWidth > hostWidth + tolerance
+        ? [`table ${tableWidth.toFixed(2)} > container ${hostWidth.toFixed(2)}`]
+        : [];
+    }, TABLE_WIDTH_TOLERANCE_PX);
+}
+
 async function collectMobileLayoutOffenders(
   page: Page,
   tabsLabel: string,
@@ -306,20 +329,27 @@ async function collectMobileLayoutOffenders(
   for (const href of hrefs) {
     await page.goto(href);
     await expect(main.locator('tbody tr').first()).toBeVisible();
-    const scroll = await page.evaluate(() => {
-      const { documentElement } = document;
-      return {
-        scrollWidth: documentElement.scrollWidth,
-        clientWidth: documentElement.clientWidth,
-      };
-    });
-    if (scroll.scrollWidth > scroll.clientWidth) {
-      offenders.push(
-        `${href}: scrollWidth ${scroll.scrollWidth} > clientWidth ${scroll.clientWidth}`,
-      );
-    }
-    for (const code of await offendingPlateCodes(page)) {
-      offenders.push(`${href}: plate ${code}`);
+    for (const width of TIGHT_TABLE_VIEWPORTS_PX) {
+      await page.setViewportSize({ width, height: 740 });
+      const at = `${href} @${width}`;
+      const scroll = await page.evaluate(() => {
+        const { documentElement } = document;
+        return {
+          scrollWidth: documentElement.scrollWidth,
+          clientWidth: documentElement.clientWidth,
+        };
+      });
+      if (scroll.scrollWidth > scroll.clientWidth) {
+        offenders.push(
+          `${at}: scrollWidth ${scroll.scrollWidth} > clientWidth ${scroll.clientWidth}`,
+        );
+      }
+      for (const code of await offendingPlateCodes(page)) {
+        offenders.push(`${at}: plate ${code}`);
+      }
+      for (const entry of await codesTableOverflow(page)) {
+        offenders.push(`${at}: ${entry}`);
+      }
     }
   }
   return offenders;
@@ -344,16 +374,12 @@ test('voivodeship-mobile-layout-pl', { tag: '@mobile' }, async ({ page }) => {
   await page.goto('/voivodeship/dolnoslaskie');
   const main = page.getByRole('main');
   await expect(
-    main.getByRole('columnheader', { name: /wyróżniki/i }),
+    main.getByRole('columnheader', { name: /^kody$/i }),
   ).toBeVisible();
   expect(await collectMobileLayoutOffenders(page, 'Województwa')).toEqual([]);
 });
 
-// At 360 the table is 328 px. Widest unbreakable county word 128.75
-// ('wysokomazowiecki') and 'WWW,' 45.83, +4 % for Linux CI → 133.9 + 47.7,
-// cell padding 3 × 16 = 48: 229.6, so the plate ≤ 98.4 → 96 px
-// (font-size 96 × 114 / 520 = 21.05px). Plate header longest word pl 86.08 ≤ 96.
-// A 160 px plate needs a 389.6 px table → 421.6 px viewport → breakpoint 424.
+// The arithmetic behind 424 is in voivodeship-codes-table.less.
 test('voivodeship-plate-breakpoint', { tag: '@desktop' }, async ({ page }) => {
   await page.setViewportSize({ width: 424, height: 740 });
   await page.goto('/voivodeship/podlaskie');
