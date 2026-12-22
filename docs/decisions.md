@@ -827,3 +827,14 @@ The result page groups its content into cards (D-54 Update #161). `CardComponent
 
 - **Why:** two of the three cards need a real `h2` and one needs a tint; the component is a few lines of styles on existing tokens.
 - **Rejected:** `nz-card` (its title is a `div`, not a heading, and the tint would override its styles; its size was not measured); a global card class (component styles are encapsulated, D-28).
+
+### D-68 Registry page — Accepted
+
+`/registry` (#95) is the "All" tab of the voivodeship tab bar: the codes table of D-58 over all 16 voivodeships in registry order, 394 rows for 380 counties (m.st. Warszawa has 15 district rows) and 689 codes, without map buttons. The other tabs are the voivodeship pages, so the tab bar is the voivodeship filter. The table, the tabs and the row building live in `shared/codes/` (D-47).
+
+- **Search.** Every word of the query must start a word of the county name, its seat, a Warsaw district or a code, ignoring case and Polish diacritics. "powiat" and "county" are ignored, because the table shows them and the act name does not contain them.
+- **State.** The query lives only in `?q=`, written with `replaceUrl`: it survives a visit to a code's result page, can be shared, and typing adds no history entries. The tabs use `nzLinkExact="false"`, because the exact mode also compares query parameters and would deselect "All".
+- **Field.** `nz-input` in the large size, whose 16 px text keeps iOS Safari from zooming on focus. Border and placeholder use `@text-color-secondary`, because the library defaults are below 3:1 and 4.5:1.
+- **Measured.** Initial bundle 609.04 to 609.24 kB raw; `light.css` 238.13 to 265.65 kB and `dark.css` 243.93 to 271.68 kB raw, the growth being the `nz-input` styles. In a prototype on Linux the tab opened in about 0.4 s, and 0.9 s with a 4x CPU slowdown.
+- **Why:** the reader looks for a county or a code; one table and one tab bar serve both pages.
+- **Rejected:** sorting by variant count, planned in D-43 and ui-spec (a count depends only on the code length, so the 394 rows have 12 distinct totals and 348 rows share three; the comparison belongs to the charts, #96); pagination (it hides rows from the browser's find-in-page); substring matching (short codes would match inside names); a search field on the voivodeship pages (at most a few dozen rows).
