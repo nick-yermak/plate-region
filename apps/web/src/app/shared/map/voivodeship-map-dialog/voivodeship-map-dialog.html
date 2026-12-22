@@ -34,15 +34,6 @@
               {{ 'map.panel.voivodeship' | transloco }}:
               {{ voivodeshipLabel() }}
             </p>
-            <p>
-              {{
-                (area.heading.key === 'map.district'
-                  ? 'map.panel.district'
-                  : 'map.panel.county'
-                ) | transloco
-              }}:
-              {{ area.heading.params?.['name'] }}
-            </p>
             <a
               [routerLink]="['/voivodeship', area.link.slug]"
               [fragment]="area.link.fragment"

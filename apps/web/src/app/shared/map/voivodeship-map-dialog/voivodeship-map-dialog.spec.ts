@@ -1,17 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 import {
   countyMapLoaders,
   registry,
+  type Region1,
   type Region2,
 } from '@plate-region/plate-data';
 
-import { county } from '../../../plate/plate.testing';
-import type { LoadedDialogMap } from '../dialog-map.types';
+import { loadDialogMap } from '../dialog-map';
+import type { Language } from '../../../i18n/language.types';
 import { TRANSLOCO_TESTING } from '../../../i18n/testing-langs';
+import type { LoadedDialogMap, MapTarget } from '../dialog-map.types';
 import { VoivodeshipMapDialogComponent } from './voivodeship-map-dialog';
+
+function region1ByLetter(letter: string): Region1 {
+  const found = registry.region1.find((region) => region.letters[0] === letter);
+  if (found === undefined) {
+    throw new Error(`no region1 ${letter}`);
+  }
+  return found;
+}
 
 function region2ByName(name: string, region1Letter: string): Region2 {
   const found = registry.region2.find(
@@ -31,6 +41,59 @@ type SeatLabelShot = {
   readonly forced: string | null;
   readonly display: string;
 };
+
+const PANEL_CASES: readonly {
+  readonly id: string;
+  readonly target: MapTarget;
+  readonly selectedId: string;
+  readonly lines: readonly string[];
+}[] = [
+  {
+    id: 'GD',
+    target: {
+      kind: 'voivodeship',
+      region1: region1ByLetter('G'),
+      filled: undefined,
+    },
+    selectedId: 'GD',
+    lines: ['Gdańsk', 'Codes: GD, XD', 'Voivodeship: Test'],
+  },
+  {
+    id: 'DJE',
+    target: {
+      kind: 'voivodeship',
+      region1: region1ByLetter('D'),
+      filled: undefined,
+    },
+    selectedId: 'DJE',
+    lines: ['Jelenia Góra (county)', 'Codes: DJE, VJE', 'Voivodeship: Test'],
+  },
+  {
+    id: 'GMB',
+    target: {
+      kind: 'voivodeship',
+      region1: region1ByLetter('G'),
+      filled: undefined,
+    },
+    selectedId: 'GMB',
+    lines: [
+      'Malbork, malborski county',
+      'Codes: GMB, XMB',
+      'Voivodeship: Test',
+    ],
+  },
+  {
+    id: 'Mokotów',
+    target: {
+      kind: 'warsaw',
+      region1: region1ByLetter('W'),
+      districts: ['Mokotów'],
+      filled: region2ByName('m.st. Warszawa', 'W'),
+    },
+    selectedId: 'Mokotów',
+    lines: ['Mokotów, Warsaw', 'Codes: WE, AE', 'Voivodeship: Test'],
+  },
+];
 
 function seatLabelSnapshot(root: ParentNode): SeatLabelShot[] {
   return [...root.querySelectorAll('svg.labels text[data-area-id]')].map(
@@ -89,6 +152,54 @@ describe('VoivodeshipMapDialogComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     return { fixture, root: fixture.nativeElement as HTMLElement, loaded };
+  }
+
+  async function renderOpenPanel(
+    target: MapTarget,
+    language: Language,
+    selectedId: string,
+  ) {
+    const loaded = await loadDialogMap(target);
+    await TestBed.configureTestingModule({
+      imports: [
+        VoivodeshipMapDialogComponent,
+        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
+      ],
+      providers: [provideRouter([{ path: 'voivodeship/:slug', children: [] }])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(VoivodeshipMapDialogComponent);
+    fixture.componentRef.setInput('open', true);
+    fixture.componentRef.setInput('loaded', loaded);
+    fixture.componentRef.setInput('language', language);
+    fixture.componentRef.setInput('title', {
+      key: 'map.dialogTitle',
+      params: { name: 'Test' },
+    });
+    fixture.componentRef.setInput('voivodeshipLabel', 'Test');
+    fixture.componentRef.setInput('selectedId', selectedId);
+    TestBed.inject(TranslocoService).setActiveLang(language);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await fixtureWhenModal();
+    return { fixture, root: fixture.nativeElement as HTMLElement, loaded };
+  }
+
+  function panelLines(root: HTMLElement): string[] {
+    const panel =
+      document.querySelector('.map-dialog-panel') ??
+      root.querySelector('.map-dialog-panel');
+    return [...(panel?.querySelectorAll('p') ?? [])].map(
+      (el) => el.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    );
+  }
+
+  function areaIds(loaded: LoadedDialogMap): string[] {
+    if ('districts' in loaded.map) {
+      return loaded.map.districts.map((district) => district.name);
+    }
+    return loaded.map.counties.map(
+      (county) => `${loaded.target.region1.letters[0]}${county.firstSuffix}`,
+    );
   }
 
   it('keeps nz-modal out of the DOM when closed', async () => {
@@ -199,7 +310,7 @@ describe('VoivodeshipMapDialogComponent', () => {
   });
 
   it('keeps every label in place when any county is selected', async () => {
-    const filled = county('GD');
+    const filled = region2ByName('Gdańsk', 'G');
     const { fixture, root, loaded } = await render(true, 'GD', {
       filled,
       plateCode: 'GD',
@@ -231,6 +342,65 @@ describe('VoivodeshipMapDialogComponent', () => {
       expect(seatLabelSnapshot(host)).toEqual(baseline);
     }
   });
+
+  it.each(PANEL_CASES)(
+    'shows heading, codes and voivodeship for $id',
+    async ({ target, selectedId, lines }) => {
+      const { root } = await renderOpenPanel(target, 'en', selectedId);
+      expect(panelLines(root)).toEqual(lines);
+    },
+  );
+
+  it.each(['en', 'pl'] as const)(
+    'shows no panel label without a value for any county or district (%s)',
+    async (language) => {
+      const warsawTarget: MapTarget = {
+        kind: 'warsaw',
+        region1: region1ByLetter('W'),
+        districts: ['Mokotów'],
+        filled: region2ByName('m.st. Warszawa', 'W'),
+      };
+      const { fixture, root } = await renderOpenPanel(
+        warsawTarget,
+        language,
+        'Mokotów',
+      );
+      const badIds: string[] = [];
+      let checked = 0;
+
+      async function checkAreas(loaded: LoadedDialogMap): Promise<void> {
+        fixture.componentRef.setInput('loaded', loaded);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        for (const id of areaIds(loaded)) {
+          fixture.componentRef.setInput('selectedId', id);
+          fixture.detectChanges();
+          await fixture.whenStable();
+          const lines = panelLines(root);
+          expect(lines.length).toBeGreaterThan(0);
+          checked += 1;
+          if (lines.some((line) => line === '' || line.endsWith(':'))) {
+            badIds.push(id);
+          }
+        }
+      }
+
+      await checkAreas(await loadDialogMap(warsawTarget));
+      for (const region1 of registry.region1) {
+        await checkAreas(
+          await loadDialogMap({
+            kind: 'voivodeship',
+            region1,
+            filled: undefined,
+          }),
+        );
+      }
+
+      expect(checked).toBe(398);
+      expect(badIds).toEqual([]);
+    },
+    20_000,
+  );
 });
 
 async function fixtureWhenModal(): Promise<void> {
