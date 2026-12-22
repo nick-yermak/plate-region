@@ -1,0 +1,25 @@
+{
+  "codes": {
+    "counts": "{{counties}} · {{codes}}",
+    "counties": {
+      "one": "{{count}} county",
+      "few": "{{count}} counties",
+      "many": "{{count}} counties",
+      "other": "{{count}} counties"
+    },
+    "codes": {
+      "one": "{{count}} code",
+      "few": "{{count}} codes",
+      "many": "{{count}} codes",
+      "other": "{{count}} codes"
+    },
+    "tabsLabel": "Voivodeships",
+    "table": {
+      "county": "County",
+      "codes": "Codes",
+      "countyWithDistricts": "{{county}} — {{districts}}",
+      "plate": "Example plate",
+      "showOnMap": "Show on the map: {{county}}"
+    }
+  }
+}

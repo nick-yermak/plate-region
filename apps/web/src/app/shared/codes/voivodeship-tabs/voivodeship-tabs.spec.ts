@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { VoivodeshipTabs } from './voivodeship-tabs';
-import { TRANSLOCO_TESTING } from '../../i18n/testing-langs';
+import { TRANSLOCO_TESTING } from '../../../i18n/testing-langs';
 
 describe('VoivodeshipTabs', () => {
   it('marks the current link with aria-current="page"', async () => {

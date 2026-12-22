@@ -19,31 +19,32 @@ import { voivodeshipView } from '../voivodeship-view';
 import type { TranslatableMessage } from '../../i18n/i18n.types';
 import { voivodeshipRowMapTarget } from '../voivodeship-row-map';
 import { LanguageService } from '../../language/language.service';
-import { countyHeading } from '../../shared/county/county-heading';
-import { VoivodeshipTabs } from '../voivodeship-tabs/voivodeship-tabs';
 import type { LoadedDialogMap } from '../../shared/map/dialog-map.types';
 import { DIALOG_MAP_LOADER, targetAreaId } from '../../shared/map/dialog-map';
 import { VoivodeshipNotFound } from '../voivodeship-not-found/voivodeship-not-found';
-import { VoivodeshipMapDialogComponent } from '../../shared/map/voivodeship-map-dialog/voivodeship-map-dialog';
+import { VoivodeshipTabs } from '../../shared/codes/voivodeship-tabs/voivodeship-tabs';
 import {
-  VoivodeshipCodesTable,
-  type VoivodeshipMapOpen,
-} from '../voivodeship-codes-table/voivodeship-codes-table';
-import {
-  formatDistrictList,
-  voivodeshipCountsMessage,
-  voivodeshipDisplayName,
   voivodeshipHeading,
   voivodeshipLettersLine,
-  voivodeshipNavLinks,
 } from '../voivodeship-messages';
+import {
+  CodesTable,
+  type CodesTableMapOpen,
+} from '../../shared/codes/codes-table/codes-table';
+import { VoivodeshipMapDialogComponent } from '../../shared/map/voivodeship-map-dialog/voivodeship-map-dialog';
+import {
+  codeCountsMessage,
+  codesTableRow,
+  voivodeshipDisplayName,
+  voivodeshipTabLinks,
+} from '../../shared/codes/code-messages';
 
 @Component({
   selector: 'app-voivodeship-page',
   imports: [
     NzFlexDirective,
     TranslocoPipe,
-    VoivodeshipCodesTable,
+    CodesTable,
     // Listed for the @defer block; the bundler loads it only when deferred.
     VoivodeshipMapDialogComponent,
     VoivodeshipNotFound,
@@ -74,23 +75,12 @@ export class VoivodeshipPage {
     return {
       heading: voivodeshipHeading(view, language),
       letters: voivodeshipLettersLine(view, language),
-      counts: voivodeshipCountsMessage(view, language),
-      tabLinks: voivodeshipNavLinks(language).map((link) => ({
-        slug: link.slug,
-        label: link.name,
-      })),
-      rows: view.rows.map((row) => ({
-        codes: row.codes,
-        county: countyHeading(row.region2),
-        districts:
-          row.districts === undefined
-            ? null
-            : formatDistrictList(
-                language,
-                row.districts.map((district) => district.value),
-              ),
-        plate: row.plate,
-      })),
+      counts: codeCountsMessage(
+        { countyCount: view.countyCount, codeCount: view.codeCount },
+        language,
+      ),
+      tabLinks: voivodeshipTabLinks(language),
+      rows: view.rows.map((row) => codesTableRow(row, language)),
       targetCode: this.fragment(),
     };
   });
@@ -153,7 +143,7 @@ export class VoivodeshipPage {
     });
   }
 
-  protected onMapOpen({ code, trigger }: VoivodeshipMapOpen): void {
+  protected onMapOpen({ code, trigger }: CodesTableMapOpen): void {
     const view = this.view();
     if (view.status !== 'found') {
       return;

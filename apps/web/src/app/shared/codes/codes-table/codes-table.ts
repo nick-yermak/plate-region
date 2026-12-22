@@ -11,24 +11,24 @@ import {
   NzTrDirective,
 } from 'ng-zorro-antd/table';
 
-import { PlateComponent } from '../../shared/plate/plate/plate';
-import type { TranslatableMessage } from '../../i18n/i18n.types';
-import { EnvironmentOutline } from '../../shared/icons/local-icons';
+import { PlateComponent } from '../../plate/plate/plate';
+import { EnvironmentOutline } from '../../icons/local-icons';
+import type { TranslatableMessage } from '../../../i18n/i18n.types';
 
-export type VoivodeshipCodeRow = {
+export type CodesTableRow = {
   readonly codes: readonly [string, ...string[]];
   readonly county: TranslatableMessage;
   readonly districts: string | null;
   readonly plate: string;
 };
 
-export type VoivodeshipMapOpen = {
+export type CodesTableMapOpen = {
   readonly code: string;
   readonly trigger: HTMLElement;
 };
 
 @Component({
-  selector: 'app-voivodeship-codes-table',
+  selector: 'app-codes-table',
   imports: [
     NzButtonComponent,
     NzIconDirective,
@@ -41,17 +41,17 @@ export type VoivodeshipMapOpen = {
     RouterLink,
     TranslocoPipe,
   ],
-  templateUrl: './voivodeship-codes-table.html',
-  styleUrl: './voivodeship-codes-table.less',
+  templateUrl: './codes-table.html',
+  styleUrl: './codes-table.less',
   host: { class: 'pr-codes-table' },
   providers: [provideNzIconsPatch([EnvironmentOutline])],
 })
-export class VoivodeshipCodesTable {
-  readonly rows = input.required<readonly VoivodeshipCodeRow[]>();
+export class CodesTable {
+  readonly rows = input.required<readonly CodesTableRow[]>();
   readonly targetCode = input<string | null>(null);
   readonly mapButtons = input(false);
 
-  readonly mapOpen = output<VoivodeshipMapOpen>();
+  readonly mapOpen = output<CodesTableMapOpen>();
 
   protected onMapClick(code: string, event: MouseEvent): void {
     // currentTarget is the <button>; a template ref on nz-button gives the component.
