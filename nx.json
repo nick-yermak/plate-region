@@ -27,6 +27,7 @@
       "dependsOn": ["^typecheck"],
       "inputs": [
         "default",
+        "^default",
         "{projectRoot}/tsconfig*.json",
         "{workspaceRoot}/tsconfig.base.json"
       ],
