@@ -156,7 +156,10 @@ test(
       (window as unknown as { __prFontCls: number }).__prFontCls = 0;
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          const shift = entry as LayoutShift;
+          const shift = entry as PerformanceEntry & {
+            hadRecentInput: boolean;
+            value: number;
+          };
           if (!shift.hadRecentInput) {
             (window as unknown as { __prFontCls: number }).__prFontCls +=
               shift.value;

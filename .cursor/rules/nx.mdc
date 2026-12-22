@@ -25,4 +25,5 @@ How to run Nx and use Nx MCP: see `AGENTS.md`.
 - Inside a project, import its own files with relative paths; never through the project's own `@plate-region/<lib>` alias — `@nx/enforce-module-boundaries` rejects it.
 - Fix a module-boundary violation by fixing the dependency. Never loosen the lint rule or add `eslint-disable`.
 - Libraries have a `typecheck` target in `targetDefaults` (D-13). New libraries need `"typecheck": {}` in `project.json` plus `tsconfig.lib.json` and `tsconfig.spec.json`.
+- `web` and `web-e2e` override the `typecheck` command in `project.json` (D-13). A new tsconfig in a project is added to its `typecheck` command.
 - Nx 23 library generators still emit deprecated `nxViteTsPaths` / `nxCopyAssetsPlugin` in `vitest.config.mts` for this workspace; replace them with `resolve: { tsconfigPaths: true }` (D-12).

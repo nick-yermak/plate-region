@@ -9,6 +9,7 @@ alwaysApply: false
 
 - Two Vitest runners (D-12): `web` uses `@angular/build:unit-test`; libraries use `@nx/vitest`. Do not migrate either.
 - Stub timers with `vi.useFakeTimers()` only. No `fakeAsync` / `tick` (zoneless, D-10).
+- After changing e2e specs or support files, run `npx nx run web-e2e:typecheck` (D-13); Playwright does not type-check.
 
 ## Angular (apps/web)
 
