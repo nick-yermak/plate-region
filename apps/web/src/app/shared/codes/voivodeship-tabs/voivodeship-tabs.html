@@ -1,5 +1,14 @@
 <nav [attr.aria-label]="'codes.tabsLabel' | transloco">
-  <nz-tabs nzLinkRouter nzType="line" [nzLinkExact]="true">
+  <nz-tabs nzLinkRouter nzType="line" [nzLinkExact]="false">
+    <nz-tab>
+      <a
+        *nzTabLink
+        nz-tab-link
+        routerLink="/registry"
+        [attr.aria-current]="currentSlug() === null ? 'page' : null"
+        >{{ 'codes.allTab' | transloco }}</a
+      >
+    </nz-tab>
     @for (link of links(); track link.slug) {
       <nz-tab>
         <a

@@ -59,8 +59,9 @@ async function voivodeshipTabHrefs(
         return href;
       }),
     );
-  expect(hrefs).toHaveLength(16);
-  return hrefs;
+  expect(hrefs).toHaveLength(17);
+  expect(hrefs[0]).toBe('/registry');
+  return hrefs.slice(1);
 }
 
 async function expectRowGeometryInViewport(row: Locator): Promise<void> {

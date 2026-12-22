@@ -69,8 +69,9 @@ test(
           return href;
         }),
       );
-    expect(hrefs).toHaveLength(16);
-    for (const href of hrefs) {
+    expect(hrefs).toHaveLength(17);
+    expect(hrefs[0]).toBe('/registry');
+    for (const href of hrefs.slice(1)) {
       await page.goto(href);
       const buttons = main.locator('button.map-button');
       await expect(buttons.first()).toBeVisible();

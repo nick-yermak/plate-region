@@ -1,0 +1,38 @@
+<nz-flex nzVertical nzGap="middle">
+  <h1>{{ 'registry.title' | transloco }}</h1>
+  <app-voivodeship-tabs [links]="tabLinks()" [currentSlug]="null" />
+  <nz-flex nzVertical>
+    <label for="registry-search">{{ 'registry.search' | transloco }}</label>
+    <input
+      nz-input
+      nzSize="large"
+      type="search"
+      id="registry-search"
+      class="search-field"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      [value]="q() ?? ''"
+      [placeholder]="'registry.placeholder' | transloco"
+      (input)="onSearchInput($event)"
+    />
+  </nz-flex>
+  <p aria-live="polite">
+    {{
+      counts().key
+        | transloco
+          : {
+              counties:
+                (counts().counties.key | transloco: counts().counties.params),
+              codes: (counts().codes.key | transloco: counts().codes.params),
+            }
+    }}
+  </p>
+  @if (tableRows().length > 0) {
+    <app-codes-table [rows]="tableRows()" />
+  } @else {
+    <p>
+      {{ 'registry.empty' | transloco: { query: q() ?? '' } }}
+    </p>
+  }
+</nz-flex>

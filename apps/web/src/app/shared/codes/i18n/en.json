@@ -1,5 +1,6 @@
 {
   "codes": {
+    "allTab": "All",
     "counts": "{{counties}} · {{codes}}",
     "counties": {
       "one": "{{count}} county",
