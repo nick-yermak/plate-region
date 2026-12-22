@@ -15,9 +15,7 @@
     "dialogTitle": "Województwo {{name}}",
     "dialogClose": "Zamknij",
     "panel": {
-      "voivodeship": "Województwo",
-      "county": "Powiat",
-      "district": "Dzielnica"
+      "voivodeship": "Województwo"
     },
     "countryTitle": "Polska – województwa",
     "countrySubtitle": "Kliknij podświetlone województwo, aby zobaczyć jego mapę."

@@ -15,9 +15,7 @@
     "dialogTitle": "{{name}} Voivodeship",
     "dialogClose": "Close",
     "panel": {
-      "voivodeship": "Voivodeship",
-      "county": "County",
-      "district": "District"
+      "voivodeship": "Voivodeship"
     },
     "countryTitle": "Poland – voivodeships",
     "countrySubtitle": "Click the highlighted voivodeship to see its map."
