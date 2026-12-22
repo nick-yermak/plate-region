@@ -2,8 +2,8 @@ import {
   countySeat,
   fullCodes,
   registry,
+  voivodeshipCapitals,
   warsawDistricts,
-  type CountryMap,
   type CountyMap,
   type Region1,
   type Region2,
@@ -27,16 +27,13 @@ function region2ForCounty(region1: Region1, firstSuffix: string): Region2 {
   return found;
 }
 
-function capitalIdsFor(
-  country: CountryMap,
-  region1: Region1,
-): ReadonlySet<string> {
+function capitalIdsFor(region1: Region1): ReadonlySet<string> {
   const ids = new Set<string>();
-  for (const capital of country.capitals) {
-    if (capital.region1Letter !== region1.letters[0]) {
+  for (const [region1Letter, firstSuffix] of voivodeshipCapitals) {
+    if (region1Letter !== region1.letters[0]) {
       continue;
     }
-    const region2 = region2ForCounty(region1, capital.firstSuffix);
+    const region2 = region2ForCounty(region1, firstSuffix);
     ids.add(fullCodes(region1, region2)[0]);
   }
   return ids;
@@ -49,9 +46,8 @@ export function voivodeshipDialogMapView(
   filled: Region2 | undefined,
   plateCode: string | undefined,
   language: Language,
-  country: CountryMap,
 ): MapView {
-  const capitals = capitalIdsFor(country, region1);
+  const capitals = capitalIdsFor(region1);
   const base = voivodeshipMapView(map, region1, filled, language);
   const seatAreas = map.counties.map((county) => {
     const region2 = region2ForCounty(region1, county.firstSuffix);

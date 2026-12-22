@@ -283,14 +283,12 @@ describe('CountyMapComponent', () => {
     if (region1 === undefined) {
       throw new Error('no region1 D');
     }
-    const country = await loadCountryMap();
     const view = voivodeshipDialogMapView(
       map,
       region1,
       region2ByName('Wrocław', 'D'),
       'DW',
       'en',
-      country,
     );
     await TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -436,14 +434,12 @@ describe('CountyMapComponent', () => {
     if (region1 === undefined) {
       throw new Error('no region1 D');
     }
-    const country = await loadCountryMap();
     const view = voivodeshipDialogMapView(
       map,
       region1,
       region2ByName('Wrocław', 'D'),
       'DW',
       'en',
-      country,
     );
     await TestBed.resetTestingModule();
     await TestBed.configureTestingModule({

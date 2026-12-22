@@ -20,7 +20,8 @@
       "county": "Powiat",
       "codes": "Wyróżniki",
       "countyWithDistricts": "{{county}} — {{districts}}",
-      "plate": "Przykładowa tablica"
+      "plate": "Przykładowa tablica",
+      "showOnMap": "Pokaż na mapie: {{county}}"
     },
     "notFound": {
       "heading": "Nie znaleziono województwa",

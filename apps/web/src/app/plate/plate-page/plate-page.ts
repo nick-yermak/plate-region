@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { targetAreaId } from '../../shared/map/dialog-map';
 import { countryMapView } from '../../shared/map/map-view';
 import { CardComponent } from '../../shared/card/card/card';
 import { pathViewBox } from '../../shared/map/path-view-box';
@@ -28,7 +29,7 @@ import { CarIllustrationComponent } from '../car-illustration/car-illustration';
 import { VoivodeshipCardComponent } from '../voivodeship-card/voivodeship-card';
 import { MapDialogOpenButtonComponent } from '../map-dialog-open-button/map-dialog-open-button';
 import { VoivodeshipCodesLinkComponent } from '../voivodeship-codes-link/voivodeship-codes-link';
-import { VoivodeshipMapDialogComponent } from '../voivodeship-map-dialog/voivodeship-map-dialog';
+import { VoivodeshipMapDialogComponent } from '../../shared/map/voivodeship-map-dialog/voivodeship-map-dialog';
 
 function isWarsawLoaded(
   loaded: LoadedMap,
@@ -197,17 +198,15 @@ export class PlatePage {
       return;
     }
     this.mapDialogOpener.set(opener);
-    if (isWarsawLoaded(loaded)) {
-      this.dialogSelectedId.set(loaded.target.districts[0]);
-    } else {
-      const filled = loaded.target.filled;
+    const selected = targetAreaId(loaded.target);
+    if (selected !== undefined) {
+      this.dialogSelectedId.set(selected);
+    } else if (!isWarsawLoaded(loaded)) {
       const first = loaded.map.counties[0];
       this.dialogSelectedId.set(
-        filled !== undefined
-          ? `${filled.region1Letter}${filled.suffixes[0]}`
-          : first !== undefined
-            ? `${loaded.target.region1.letters[0]}${first.firstSuffix}`
-            : undefined,
+        first !== undefined
+          ? `${loaded.target.region1.letters[0]}${first.firstSuffix}`
+          : undefined,
       );
     }
     this.dialogRequested.set(true);

@@ -4,8 +4,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
 import { NzIconDirective, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 
-import { UnorderedListOutline } from '../plate-icons';
 import type { VoivodeshipLink } from '../plate.types';
+import { UnorderedListOutline } from '../../shared/icons/local-icons';
 
 @Component({
   selector: 'app-voivodeship-codes-link',

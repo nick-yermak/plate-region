@@ -4,14 +4,13 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import {
   countyMapLoaders,
-  loadCountryMap,
   registry,
   type Region2,
 } from '@plate-region/plate-data';
 
-import { county } from '../plate.testing';
-import type { LoadedMap } from '../plate.types';
-import { TRANSLOCO_TESTING } from '../../i18n/testing-langs';
+import { county } from '../../../plate/plate.testing';
+import type { LoadedDialogMap } from '../dialog-map.types';
+import { TRANSLOCO_TESTING } from '../../../i18n/testing-langs';
 import { VoivodeshipMapDialogComponent } from './voivodeship-map-dialog';
 
 function region2ByName(name: string, region1Letter: string): Region2 {
@@ -53,7 +52,6 @@ describe('VoivodeshipMapDialogComponent', () => {
     options?: { filled?: Region2; plateCode?: string },
   ) {
     const map = await countyMapLoaders['G']();
-    const country = await loadCountryMap();
     const region1 = registry.region1.find(
       (region) => region.letters[0] === 'G',
     );
@@ -62,21 +60,20 @@ describe('VoivodeshipMapDialogComponent', () => {
     }
     const filled = options?.filled ?? region2ByName('malborski', 'G');
     const plateCode = options?.plateCode ?? 'GMB';
-    const loaded: LoadedMap = {
+    const loaded: LoadedDialogMap = {
       target: {
         kind: 'voivodeship',
         region1,
         filled,
       },
       map,
-      country,
     };
     await TestBed.configureTestingModule({
       imports: [
         VoivodeshipMapDialogComponent,
         TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
       ],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: 'voivodeship/:slug', children: [] }])],
     }).compileComponents();
     const fixture = TestBed.createComponent(VoivodeshipMapDialogComponent);
     fixture.componentRef.setInput('open', open);
@@ -159,6 +156,46 @@ describe('VoivodeshipMapDialogComponent', () => {
       expect(closed.length).toBeGreaterThanOrEqual(1);
     });
     expect(closed[0]).toBe(true);
+  });
+
+  it('emits the fragment on a plain click of the panel link', async () => {
+    const { fixture } = await render(true);
+    await fixtureWhenModal();
+    const followed: string[] = [];
+    fixture.componentInstance.tableLinkFollow.subscribe((fragment: string) =>
+      followed.push(fragment),
+    );
+    const link = document.querySelector(
+      '.map-dialog-panel a',
+    ) as HTMLAnchorElement | null;
+    expect(link).not.toBeNull();
+    link?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    // Let the RouterLink navigation settle before teardown.
+    await fixture.whenStable();
+    expect(followed).toEqual(['GMB']);
+  });
+
+  it('does not emit the fragment on a ctrl click of the panel link', async () => {
+    const { fixture } = await render(true);
+    await fixtureWhenModal();
+    const followed: string[] = [];
+    fixture.componentInstance.tableLinkFollow.subscribe((fragment: string) =>
+      followed.push(fragment),
+    );
+    const link = document.querySelector(
+      '.map-dialog-panel a',
+    ) as HTMLAnchorElement | null;
+    expect(link).not.toBeNull();
+    link?.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+      }),
+    );
+    expect(followed).toEqual([]);
   });
 
   it('keeps every label in place when any county is selected', async () => {

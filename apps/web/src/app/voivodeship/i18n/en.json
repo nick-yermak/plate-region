@@ -20,7 +20,8 @@
       "county": "County",
       "codes": "Codes",
       "countyWithDistricts": "{{county}} — {{districts}}",
-      "plate": "Example plate"
+      "plate": "Example plate",
+      "showOnMap": "Show on the map: {{county}}"
     },
     "notFound": {
       "heading": "Voivodeship not found",

@@ -19,8 +19,26 @@
     <app-voivodeship-codes-table
       [rows]="page.rows"
       [targetCode]="page.targetCode"
+      [mapButtons]="true"
+      (mapOpen)="onMapOpen($event)"
     />
   </nz-flex>
 } @else {
   <app-voivodeship-not-found />
+}
+@defer (when dialogRequested(); prefetch on idle) {
+  @if (dialogLoaded(); as loaded) {
+    <app-voivodeship-map-dialog
+      [open]="dialogOpen()"
+      [loaded]="loaded"
+      [plateCode]="dialogPlateCode()"
+      [language]="language()"
+      [title]="dialogTitle()"
+      [voivodeshipLabel]="dialogVoivodeshipLabel()"
+      [selectedId]="dialogSelectedId()"
+      (areaSelect)="onDialogAreaSelect($event)"
+      (closed)="onDialogClosed()"
+      (tableLinkFollow)="onDialogTableLinkFollow($event)"
+    />
+  }
 }

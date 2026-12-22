@@ -14,6 +14,11 @@
     "tableLink": "Show on the voivodeship page",
     "dialogTitle": "{{name}} Voivodeship",
     "dialogClose": "Close",
+    "panel": {
+      "voivodeship": "Voivodeship",
+      "county": "County",
+      "district": "District"
+    },
     "countryTitle": "Poland – voivodeships",
     "countrySubtitle": "Click the highlighted voivodeship to see its map."
   }

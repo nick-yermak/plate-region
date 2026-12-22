@@ -21,14 +21,14 @@ import {
   NzModalTitleDirective,
 } from 'ng-zorro-antd/modal';
 
-import type { LoadedMap } from '../plate.types';
-import type { Language } from '../../i18n/language.types';
-import type { TranslatableMessage } from '../../i18n/i18n.types';
-import { CountyMapComponent } from '../../shared/map/county-map/county-map';
+import type { LoadedDialogMap } from '../dialog-map.types';
+import type { Language } from '../../../i18n/language.types';
+import { CountyMapComponent } from '../county-map/county-map';
+import type { TranslatableMessage } from '../../../i18n/i18n.types';
 import {
   voivodeshipDialogMapView,
   warsawDialogMapView,
-} from '../../shared/map/dialog-map-view';
+} from '../dialog-map-view';
 
 @Component({
   selector: 'app-voivodeship-map-dialog',
@@ -50,7 +50,7 @@ export class VoivodeshipMapDialogComponent {
   private readonly injector = inject(Injector);
 
   readonly open = input.required<boolean>();
-  readonly loaded = input.required<LoadedMap>();
+  readonly loaded = input.required<LoadedDialogMap>();
   readonly plateCode = input<string | undefined>(undefined);
   readonly language = input.required<Language>();
   readonly title = input.required<TranslatableMessage>();
@@ -59,6 +59,7 @@ export class VoivodeshipMapDialogComponent {
 
   readonly closed = output<void>();
   readonly areaSelect = output<string>();
+  readonly tableLinkFollow = output<string>();
 
   protected readonly modalPresent = signal(false);
   protected readonly modalVisible = signal(false);
@@ -69,7 +70,10 @@ export class VoivodeshipMapDialogComponent {
     const plateCode = this.plateCode();
     if (loaded.target.kind === 'warsaw') {
       return warsawDialogMapView(
-        loaded.map as Extract<LoadedMap, { target: { kind: 'warsaw' } }>['map'],
+        loaded.map as Extract<
+          LoadedDialogMap,
+          { target: { kind: 'warsaw' } }
+        >['map'],
         loaded.target.region1,
         loaded.target.districts,
         plateCode,
@@ -78,14 +82,13 @@ export class VoivodeshipMapDialogComponent {
     }
     return voivodeshipDialogMapView(
       loaded.map as Extract<
-        LoadedMap,
+        LoadedDialogMap,
         { target: { kind: 'voivodeship' } }
       >['map'],
       loaded.target.region1,
       loaded.target.filled,
       plateCode,
       language,
-      loaded.country,
     );
   });
 
@@ -121,6 +124,14 @@ export class VoivodeshipMapDialogComponent {
 
   protected onAreaSelect(id: string): void {
     this.areaSelect.emit(id);
+  }
+
+  protected onTableLinkClick(event: MouseEvent, fragment: string): void {
+    // A modified click opens a new tab or window; this page stays as it is.
+    if (event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    this.tableLinkFollow.emit(fragment);
   }
 
   protected requestClose(): void {

@@ -14,6 +14,11 @@
     "tableLink": "Pokaż na stronie województwa",
     "dialogTitle": "Województwo {{name}}",
     "dialogClose": "Zamknij",
+    "panel": {
+      "voivodeship": "Województwo",
+      "county": "Powiat",
+      "district": "Dzielnica"
+    },
     "countryTitle": "Polska – województwa",
     "countrySubtitle": "Kliknij podświetlone województwo, aby zobaczyć jego mapę."
   }

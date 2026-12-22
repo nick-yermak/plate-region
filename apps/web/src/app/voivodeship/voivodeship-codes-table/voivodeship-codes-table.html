@@ -21,17 +21,35 @@
         "
       >
         <td>
-          @if (row.districts === null) {
-            {{ row.county.key | transloco: row.county.params }}
-          } @else {
-            {{
-              'voivodeship.table.countyWithDistricts'
+          @let county =
+            row.districts === null
+              ? (row.county.key | transloco: row.county.params)
+              : ('voivodeship.table.countyWithDistricts'
                 | transloco
                   : {
                       county: (row.county.key | transloco: row.county.params),
                       districts: row.districts,
-                    }
-            }}
+                    });
+          {{ county }}
+          @if (mapButtons()) {
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              type="button"
+              class="map-button"
+              [attr.aria-label]="
+                'voivodeship.table.showOnMap' | transloco: { county }
+              "
+              (click)="onMapClick(row.codes[0], $event)"
+            >
+              <span
+                nz-icon
+                nzType="environment"
+                nzTheme="outline"
+                aria-hidden="true"
+              ></span>
+            </button>
           }
         </td>
         <td>

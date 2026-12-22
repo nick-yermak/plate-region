@@ -3,8 +3,8 @@ import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NzIconDirective, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 
-import { InfoCircleOutline } from '../plate-icons';
 import type { TranslatableMessage } from '../../i18n/i18n.types';
+import { InfoCircleOutline } from '../../shared/icons/local-icons';
 import type { VoivodeshipCardCode } from '../voivodeship-card-view';
 
 @Component({

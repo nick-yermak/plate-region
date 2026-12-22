@@ -1,38 +1,10 @@
+import type { CountryMap, Region1 } from '@plate-region/plate-data';
 import type { CandidatesResult, PlateType } from '@plate-region/plate-domain';
-import type {
-  CountryMap,
-  CountyMap,
-  Region1,
-  Region2,
-  WarsawDistrictMap,
-} from '@plate-region/plate-data';
 
 import type { TranslatableMessage } from '../i18n/i18n.types';
+import type { LoadedDialogMap } from '../shared/map/dialog-map.types';
 
-export type MapTarget =
-  | {
-      readonly kind: 'voivodeship';
-      readonly region1: Region1;
-      readonly filled: Region2 | undefined;
-    }
-  | {
-      readonly kind: 'warsaw';
-      readonly region1: Region1;
-      readonly districts: readonly [string, ...string[]];
-      readonly filled: Region2;
-    };
-
-export type LoadedMap =
-  | {
-      readonly target: Extract<MapTarget, { kind: 'voivodeship' }>;
-      readonly map: CountyMap;
-      readonly country: CountryMap;
-    }
-  | {
-      readonly target: Extract<MapTarget, { kind: 'warsaw' }>;
-      readonly map: WarsawDistrictMap;
-      readonly country: CountryMap;
-    };
+export type LoadedMap = LoadedDialogMap & { readonly country: CountryMap };
 
 export interface VoivodeshipLink {
   readonly slug: string;

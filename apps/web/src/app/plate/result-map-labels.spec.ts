@@ -62,7 +62,6 @@ describe('result map labels use resultPlateCode', () => {
         target.filled,
         code,
         'en',
-        country,
       ),
     );
     expect(dialogFilled.label.codeText).toBe('VX');
@@ -95,7 +94,6 @@ describe('result map labels use resultPlateCode', () => {
         target.filled,
         code,
         'en',
-        country,
       ),
     );
     expect(dialogFilled.label.codeText).toBe('WY');
@@ -171,7 +169,6 @@ describe('result map labels use resultPlateCode', () => {
         target.filled,
         code,
         'en',
-        country,
       ),
     );
     expect(dialogFilled.label.codeText).toBe('VX');
