@@ -4,14 +4,13 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import {
   countyMapLoaders,
-  loadCountryMap,
   registry,
   type Region2,
 } from '@plate-region/plate-data';
 
-import { county } from '../plate.testing';
-import type { LoadedMap } from '../plate.types';
-import { TRANSLOCO_TESTING } from '../../i18n/testing-langs';
+import { county } from '../../../plate/plate.testing';
+import type { LoadedDialogMap } from '../dialog-map.types';
+import { TRANSLOCO_TESTING } from '../../../i18n/testing-langs';
 import { VoivodeshipMapDialogComponent } from './voivodeship-map-dialog';
 
 function region2ByName(name: string, region1Letter: string): Region2 {
@@ -53,7 +52,6 @@ describe('VoivodeshipMapDialogComponent', () => {
     options?: { filled?: Region2; plateCode?: string },
   ) {
     const map = await countyMapLoaders['G']();
-    const country = await loadCountryMap();
     const region1 = registry.region1.find(
       (region) => region.letters[0] === 'G',
     );
@@ -62,14 +60,13 @@ describe('VoivodeshipMapDialogComponent', () => {
     }
     const filled = options?.filled ?? region2ByName('malborski', 'G');
     const plateCode = options?.plateCode ?? 'GMB';
-    const loaded: LoadedMap = {
+    const loaded: LoadedDialogMap = {
       target: {
         kind: 'voivodeship',
         region1,
         filled,
       },
       map,
-      country,
     };
     await TestBed.configureTestingModule({
       imports: [

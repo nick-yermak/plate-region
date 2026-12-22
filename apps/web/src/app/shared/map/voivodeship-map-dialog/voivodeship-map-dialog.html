@@ -31,14 +31,14 @@
               {{ 'map.codes' | transloco: { codes: area.codes.join(', ') } }}
             </p>
             <p>
-              {{ 'plate.reading.voivodeship' | transloco }}:
+              {{ 'map.panel.voivodeship' | transloco }}:
               {{ voivodeshipLabel() }}
             </p>
             <p>
               {{
                 (area.heading.key === 'map.district'
-                  ? 'plate.reading.district'
-                  : 'plate.reading.county'
+                  ? 'map.panel.district'
+                  : 'map.panel.county'
                 ) | transloco
               }}:
               {{ area.heading.params?.['name'] }}
@@ -54,7 +54,7 @@
               {{ title().key | transloco: title().params }}
             </p>
             <p>
-              {{ 'plate.reading.voivodeship' | transloco }}:
+              {{ 'map.panel.voivodeship' | transloco }}:
               {{ voivodeshipLabel() }}
             </p>
           }

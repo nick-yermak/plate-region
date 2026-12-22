@@ -6,17 +6,18 @@ import {
   parsePlate,
 } from '@plate-region/plate-domain';
 import {
-  countyMapLoaders,
   loadCountryMap,
-  loadWarsawDistrictMap,
   type CountryMap,
-  type CountyMap,
   type UnofficialName,
-  type WarsawDistrictMap,
 } from '@plate-region/plate-data';
 
-import type { LoadedMap, MapTarget } from './plate.types';
+import type { LoadedMap } from './plate.types';
+import { loadDialogMap } from '../shared/map/dialog-map';
 import { candidatesView, singleCounty } from './candidates-view';
+import type {
+  LoadedDialogMap,
+  MapTarget,
+} from '../shared/map/dialog-map.types';
 
 function districtNames(
   districts: readonly [UnofficialName, ...UnofficialName[]] | undefined,
@@ -86,23 +87,11 @@ function candidatesMapTarget(plate: string): MapTarget | undefined {
 }
 
 export async function loadResultMap(target: MapTarget): Promise<LoadedMap> {
-  if (target.kind === 'warsaw') {
-    const [map, country]: [WarsawDistrictMap, CountryMap] = await Promise.all([
-      loadWarsawDistrictMap(),
-      loadCountryMap(),
-    ]);
-    return { target, map, country };
-  }
-  const letter = target.region1.letters[0];
-  const load = countyMapLoaders[letter];
-  if (load === undefined) {
-    throw new Error(`no county map loader for ${letter}`);
-  }
-  const [map, country]: [CountyMap, CountryMap] = await Promise.all([
-    load(),
+  const [dialog, country]: [LoadedDialogMap, CountryMap] = await Promise.all([
+    loadDialogMap(target),
     loadCountryMap(),
   ]);
-  return { target, map, country };
+  return { ...dialog, country };
 }
 
 // A token so specs can hold a load without mocking the module (the Angular unit-test builder rejects `vi.mock` of relative imports).

@@ -8,11 +8,12 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { PlatePage } from './plate-page';
 import { resultView } from '../result-view';
 import { appConfig } from '../../app.config';
+import type { LoadedMap } from '../plate.types';
 import { county, voivodeship } from '../plate.testing';
-import type { LoadedMap, MapTarget } from '../plate.types';
 import { PlateComponent } from '../../shared/plate/plate/plate';
 import { loadResultMap, RESULT_MAP_LOADER } from '../result-map';
 import { LanguageService } from '../../language/language.service';
+import type { MapTarget } from '../../shared/map/dialog-map.types';
 import { ResultReadingComponent } from '../result-reading/result-reading';
 import { CandidatesListComponent } from '../candidates-list/candidates-list';
 import {

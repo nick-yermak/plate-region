@@ -16,7 +16,7 @@ import {
   GlobalOutline,
   InfoCircleOutline,
   UnorderedListOutline,
-} from './plate-icons';
+} from './local-icons';
 
 const LOCAL_ICONS = [
   ['ApartmentOutline', ApartmentOutline, PackageApartmentOutline],

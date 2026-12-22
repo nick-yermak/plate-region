@@ -9,7 +9,7 @@ import {
   BankOutline,
   CarOutline,
   EnvironmentOutline,
-} from '../plate-icons';
+} from '../../shared/icons/local-icons';
 
 @Component({
   selector: 'app-result-reading',
