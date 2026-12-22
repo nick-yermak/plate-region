@@ -72,7 +72,8 @@ async function expectRowScrolledAndHighlighted(row: Locator): Promise<void> {
     .locator('td')
     .first()
     .evaluate((td) => {
-      const norm = (value) => value.replace(/\s+/g, '').replace(/,\./g, ',0.');
+      const norm = (value: string) =>
+        value.replace(/\s+/g, '').replace(/,\./g, ',0.');
       return {
         cellBg: norm(getComputedStyle(td).backgroundColor),
         token: norm(
@@ -193,7 +194,8 @@ test('voivodeship-anchor', { tag: '@desktop' }, async ({ page }) => {
     .locator('tr:has(#WZY) td')
     .first()
     .evaluate((td) => {
-      const norm = (value) => value.replace(/\s+/g, '').replace(/,\./g, ',0.');
+      const norm = (value: string) =>
+        value.replace(/\s+/g, '').replace(/,\./g, ',0.');
       return {
         cellBg: norm(getComputedStyle(td).backgroundColor),
         token: norm(
