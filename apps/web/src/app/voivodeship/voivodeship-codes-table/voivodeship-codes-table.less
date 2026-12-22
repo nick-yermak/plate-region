@@ -2,6 +2,13 @@
   display: block;
 }
 
+// Inline after the county name, so at narrow widths it wraps to its own line
+// instead of widening the column.
+.map-button {
+  margin-inline-start: var(--pr-padding-xs);
+  vertical-align: middle;
+}
+
 // Shrink the plate column to content; county and codes take the remaining width.
 .shrink-col {
   width: 1%;

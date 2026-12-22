@@ -46,6 +46,7 @@
             <a
               [routerLink]="['/voivodeship', area.link.slug]"
               [fragment]="area.link.fragment"
+              (click)="onTableLinkClick($event, area.link.fragment)"
             >
               {{ 'map.tableLink' | transloco }}
             </a>

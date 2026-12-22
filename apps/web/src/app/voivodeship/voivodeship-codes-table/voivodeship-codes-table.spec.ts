@@ -120,4 +120,54 @@ describe('VoivodeshipCodesTable', () => {
       'Warszawa — Rembertów, Wilanów, and Włochy',
     );
   });
+
+  it('shows no map button by default and a named DW button with mapButtons', async () => {
+    const rows = [
+      {
+        codes: ['DW', 'DX'] as const,
+        county: {
+          key: 'county.heading.cityShared',
+          params: { seat: 'Wrocław' },
+        },
+        districts: null,
+        plate: 'DW 12345',
+      },
+    ];
+    await TestBed.configureTestingModule({
+      imports: [
+        VoivodeshipCodesTable,
+        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
+      ],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    const withoutButtons = TestBed.createComponent(VoivodeshipCodesTable);
+    withoutButtons.componentRef.setInput('rows', rows);
+    await withoutButtons.whenStable();
+    expect(
+      withoutButtons.nativeElement.querySelector('button.map-button'),
+    ).toBeNull();
+
+    const fixture = TestBed.createComponent(VoivodeshipCodesTable);
+    fixture.componentRef.setInput('rows', rows);
+    fixture.componentRef.setInput('mapButtons', true);
+    await fixture.whenStable();
+
+    const row = fixture.nativeElement.querySelector(
+      'tr:has(#DW)',
+    ) as HTMLElement | null;
+    const button = row?.querySelector(
+      'button.map-button',
+    ) as HTMLButtonElement | null;
+    expect(button).not.toBeNull();
+    expect(button?.getAttribute('aria-label')).toBe(
+      'Show on the map: Wrocław (city)',
+    );
+    const emitted: { code: string; trigger: HTMLElement }[] = [];
+    fixture.componentInstance.mapOpen.subscribe(
+      (event: { code: string; trigger: HTMLElement }) => emitted.push(event),
+    );
+    button?.click();
+    expect(emitted).toEqual([{ code: 'DW', trigger: button }]);
+  });
 });

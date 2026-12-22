@@ -9,6 +9,11 @@ import { VoivodeshipPage } from './voivodeship-page';
 import { PlateComponent } from '../../shared/plate/plate/plate';
 import { LanguageService } from '../../language/language.service';
 import { testingText, TRANSLOCO_TESTING } from '../../i18n/testing-langs';
+import { DIALOG_MAP_LOADER, loadDialogMap } from '../../shared/map/dialog-map';
+import type {
+  LoadedDialogMap,
+  MapTarget,
+} from '../../shared/map/dialog-map.types';
 
 describe('VoivodeshipPage', () => {
   beforeEach(async () => {
@@ -32,6 +37,13 @@ describe('VoivodeshipPage', () => {
     fixture.componentRef.setInput('slug', slug);
     await fixture.whenStable();
     return fixture;
+  }
+
+  // resolve() queues the loader's .then; wait a task for it, then for the
+  // render and the @defer loading it starts.
+  async function settleAfterLoad(fixture: { whenStable(): Promise<unknown> }) {
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
   }
 
   it('renders the stable example plate for #DW on dolnoslaskie', async () => {
@@ -79,5 +91,112 @@ describe('VoivodeshipPage', () => {
     const fixture = await renderPage('opolskie');
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('12 powiatów · 13 kodów');
+  });
+
+  it('shows the second row when the first map load resolves last', async () => {
+    const calls: {
+      target: MapTarget;
+      resolve: (value: LoadedDialogMap) => void;
+    }[] = [];
+    await TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [
+        VoivodeshipPage,
+        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
+      ],
+      providers: [
+        provideRouter([]),
+        {
+          provide: DIALOG_MAP_LOADER,
+          useValue: (target: MapTarget) =>
+            new Promise<LoadedDialogMap>((resolve) => {
+              calls.push({ target, resolve });
+            }),
+        },
+      ],
+    }).compileComponents();
+    TestBed.inject(LanguageService).setLanguage('en');
+
+    const fixture = TestBed.createComponent(VoivodeshipPage);
+    fixture.componentRef.setInput('slug', 'dolnoslaskie');
+    await fixture.whenStable();
+
+    const dwButton = fixture.nativeElement.querySelector(
+      'tr:has(#DW) button.map-button',
+    ) as HTMLButtonElement | null;
+    const dwrButton = fixture.nativeElement.querySelector(
+      'tr:has(#DWR) button.map-button',
+    ) as HTMLButtonElement | null;
+    expect(dwButton).not.toBeNull();
+    expect(dwrButton).not.toBeNull();
+    dwButton?.click();
+    await vi.waitFor(() => expect(calls.length).toBe(1));
+    dwrButton?.click();
+    await vi.waitFor(() => expect(calls.length).toBe(2));
+    const first = calls[0];
+    const second = calls[1];
+    if (first === undefined || second === undefined) {
+      throw new Error('expected two held loads');
+    }
+    second.resolve(await loadDialogMap(second.target));
+    await vi.waitFor(() => {
+      expect(
+        document.querySelector('.map-dialog-panel')?.textContent,
+      ).toContain('Wrocław (county)');
+    });
+    first.resolve(await loadDialogMap(first.target));
+    await settleAfterLoad(fixture);
+    const panel = document.querySelector('.map-dialog-panel');
+    expect(panel?.textContent).toContain('Wrocław (county)');
+    expect(panel?.textContent).not.toContain('Wrocław (city)');
+  });
+
+  it('opens no dialog when the slug changes during a map load', async () => {
+    const calls: {
+      target: MapTarget;
+      resolve: (value: LoadedDialogMap) => void;
+    }[] = [];
+    await TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [
+        VoivodeshipPage,
+        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
+      ],
+      providers: [
+        provideRouter([]),
+        {
+          provide: DIALOG_MAP_LOADER,
+          useValue: (target: MapTarget) =>
+            new Promise<LoadedDialogMap>((resolve) => {
+              calls.push({ target, resolve });
+            }),
+        },
+      ],
+    }).compileComponents();
+    TestBed.inject(LanguageService).setLanguage('en');
+
+    const fixture = TestBed.createComponent(VoivodeshipPage);
+    fixture.componentRef.setInput('slug', 'dolnoslaskie');
+    await fixture.whenStable();
+
+    const dwButton = fixture.nativeElement.querySelector(
+      'tr:has(#DW) button.map-button',
+    ) as HTMLButtonElement | null;
+    expect(dwButton).not.toBeNull();
+    dwButton?.click();
+    await vi.waitFor(() => expect(calls.length).toBe(1));
+    fixture.componentRef.setInput('slug', 'opolskie');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const pending = calls[0];
+    if (pending === undefined) {
+      throw new Error('expected a held load');
+    }
+    pending.resolve(await loadDialogMap(pending.target));
+    await settleAfterLoad(fixture);
+    expect(document.querySelector('.ant-modal')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('app-voivodeship-map-dialog'),
+    ).toBeNull();
   });
 });

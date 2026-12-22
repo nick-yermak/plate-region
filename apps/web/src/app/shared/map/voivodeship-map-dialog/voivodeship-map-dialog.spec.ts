@@ -73,7 +73,7 @@ describe('VoivodeshipMapDialogComponent', () => {
         VoivodeshipMapDialogComponent,
         TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
       ],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: 'voivodeship/:slug', children: [] }])],
     }).compileComponents();
     const fixture = TestBed.createComponent(VoivodeshipMapDialogComponent);
     fixture.componentRef.setInput('open', open);
@@ -156,6 +156,46 @@ describe('VoivodeshipMapDialogComponent', () => {
       expect(closed.length).toBeGreaterThanOrEqual(1);
     });
     expect(closed[0]).toBe(true);
+  });
+
+  it('emits the fragment on a plain click of the panel link', async () => {
+    const { fixture } = await render(true);
+    await fixtureWhenModal();
+    const followed: string[] = [];
+    fixture.componentInstance.tableLinkFollow.subscribe((fragment: string) =>
+      followed.push(fragment),
+    );
+    const link = document.querySelector(
+      '.map-dialog-panel a',
+    ) as HTMLAnchorElement | null;
+    expect(link).not.toBeNull();
+    link?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    // Let the RouterLink navigation settle before teardown.
+    await fixture.whenStable();
+    expect(followed).toEqual(['GMB']);
+  });
+
+  it('does not emit the fragment on a ctrl click of the panel link', async () => {
+    const { fixture } = await render(true);
+    await fixtureWhenModal();
+    const followed: string[] = [];
+    fixture.componentInstance.tableLinkFollow.subscribe((fragment: string) =>
+      followed.push(fragment),
+    );
+    const link = document.querySelector(
+      '.map-dialog-panel a',
+    ) as HTMLAnchorElement | null;
+    expect(link).not.toBeNull();
+    link?.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+      }),
+    );
+    expect(followed).toEqual([]);
   });
 
   it('keeps every label in place when any county is selected', async () => {

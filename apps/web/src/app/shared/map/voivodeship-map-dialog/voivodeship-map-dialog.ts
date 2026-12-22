@@ -59,6 +59,7 @@ export class VoivodeshipMapDialogComponent {
 
   readonly closed = output<void>();
   readonly areaSelect = output<string>();
+  readonly tableLinkFollow = output<string>();
 
   protected readonly modalPresent = signal(false);
   protected readonly modalVisible = signal(false);
@@ -123,6 +124,14 @@ export class VoivodeshipMapDialogComponent {
 
   protected onAreaSelect(id: string): void {
     this.areaSelect.emit(id);
+  }
+
+  protected onTableLinkClick(event: MouseEvent, fragment: string): void {
+    // A modified click opens a new tab or window; this page stays as it is.
+    if (event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    this.tableLinkFollow.emit(fragment);
   }
 
   protected requestClose(): void {
