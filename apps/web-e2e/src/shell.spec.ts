@@ -255,7 +255,7 @@ test(
   'content-padding-bottom',
   { tag: ['@desktop', '@mobile'] },
   async ({ page }) => {
-    for (const path of ['/', '/registry', '/voivodeship/opolskie'] as const) {
+    for (const path of ['/', '/registry', '/registry/opolskie'] as const) {
       await page.goto(path);
       const main = page.getByRole('main');
       await expect
@@ -445,7 +445,7 @@ test('shell-desktop-nav', { tag: '@desktop' }, async ({ page }) => {
   const routes: { path: string; heading: string }[] = [
     { path: '/', heading: 'Decode a Polish plate' },
     { path: '/plate/WA12345', heading: 'Warszawa – Białołęka' },
-    { path: '/voivodeship/mazowieckie', heading: 'Masovian Voivodeship' },
+    { path: '/registry/mazowieckie', heading: 'Masovian Voivodeship' },
     { path: '/registry', heading: 'Registry' },
     { path: '/charts', heading: 'Charts' },
     { path: '/about', heading: 'About' },

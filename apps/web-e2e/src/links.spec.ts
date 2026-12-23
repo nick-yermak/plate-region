@@ -34,7 +34,7 @@ test('links-text-underlined', { tag: '@desktop' }, async ({ page }) => {
     .soft(page.locator('.car-card-content').getByRole('link'))
     .toHaveCSS('text-decoration-line', 'underline');
 
-  await page.goto('/voivodeship/nope');
+  await page.goto('/registry/nope');
   await expect
     .soft(page.getByRole('main').getByRole('link'))
     .toHaveCSS('text-decoration-line', 'underline');
