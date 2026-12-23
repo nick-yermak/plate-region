@@ -1,8 +1,21 @@
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NzFlexDirective } from 'ng-zorro-antd/flex';
-import { NzInputDirective } from 'ng-zorro-antd/input';
-import { Component, computed, inject, input } from '@angular/core';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
+import {
+  NzInputDirective,
+  NzInputSuffixDirective,
+  NzInputWrapperComponent,
+} from 'ng-zorro-antd/input';
 
 import { searchRegistryRows } from '../registry-search';
 import { countCodeRows } from '../../shared/codes/code-rows';
@@ -19,8 +32,12 @@ import {
   selector: 'app-registry-page',
   imports: [
     CodesTable,
+    NzButtonComponent,
     NzFlexDirective,
+    NzIconDirective,
     NzInputDirective,
+    NzInputSuffixDirective,
+    NzInputWrapperComponent,
     TranslocoPipe,
     VoivodeshipTabs,
   ],
@@ -51,12 +68,24 @@ export class RegistryPage {
     searchRegistryRows(this.q() ?? ''),
   );
 
+  private readonly searchField =
+    viewChild.required<ElementRef<HTMLInputElement>>('searchField');
+
   protected onSearchInput(event: Event): void {
     const target = event.target;
     if (!(target instanceof HTMLInputElement)) {
       return;
     }
-    const value = target.value;
+    this.setQuery(target.value);
+  }
+
+  protected onClear(): void {
+    this.setQuery('');
+    // The clicked button is removed, so focus would fall back to the body.
+    this.searchField().nativeElement.focus();
+  }
+
+  private setQuery(value: string): void {
     void this.router.navigate([], {
       queryParams: { q: value === '' ? null : value },
       replaceUrl: true,

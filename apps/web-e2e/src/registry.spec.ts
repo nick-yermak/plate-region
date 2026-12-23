@@ -62,6 +62,30 @@ test(
   },
 );
 
+test(
+  'registry-search-clear',
+  { tag: ['@desktop', '@mobile'] },
+  async ({ page }) => {
+    await page.goto('/registry');
+    await expect(
+      page.getByRole('button', { name: 'Clear the search' }),
+    ).toHaveCount(0);
+    const search = page.getByRole('searchbox', { name: 'County or code' });
+    await search.pressSequentially('lodz');
+    await expect(page.getByRole('main').locator('tbody tr')).toHaveCount(2);
+    const clear = page.getByRole('button', { name: 'Clear the search' });
+    await expect(clear).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/registry$/);
+    await expect(search).toHaveValue('');
+    await expect(page.getByRole('main').locator('tbody tr')).toHaveCount(394);
+    await expect(search).toBeFocused();
+    await expect(clear).toHaveCount(0);
+  },
+);
+
 test('registry-empty', { tag: '@mobile' }, async ({ page }) => {
   await page.goto('/registry?q=zzz');
   await expect(

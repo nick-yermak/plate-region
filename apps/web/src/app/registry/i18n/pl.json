@@ -2,6 +2,7 @@
   "registry": {
     "title": "Rejestr",
     "search": "Powiat lub kod",
+    "clear": "Wyczyść wyszukiwanie",
     "placeholder": "np. Łódź lub EL",
     "empty": "Brak wyników dla „{{query}}”. Szukaj po powiecie, siedzibie, dzielnicy Warszawy lub kodzie."
   }

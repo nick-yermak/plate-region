@@ -3,19 +3,40 @@
   <app-voivodeship-tabs [links]="tabLinks()" [currentSlug]="null" />
   <nz-flex nzVertical>
     <label for="registry-search">{{ 'registry.search' | transloco }}</label>
-    <input
-      nz-input
-      nzSize="large"
-      type="search"
-      id="registry-search"
-      class="search-field"
-      autocomplete="off"
-      autocapitalize="none"
-      spellcheck="false"
-      [value]="q() ?? ''"
-      [placeholder]="'registry.placeholder' | transloco"
-      (input)="onSearchInput($event)"
-    />
+    <nz-input-wrapper class="search-field">
+      <input
+        nz-input
+        nzSize="large"
+        type="search"
+        id="registry-search"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        [value]="q() ?? ''"
+        [placeholder]="'registry.placeholder' | transloco"
+        (input)="onSearchInput($event)"
+        #searchField
+      />
+      <ng-container nzInputSuffix>
+        @if (q()) {
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            [attr.aria-label]="'registry.clear' | transloco"
+            (click)="onClear()"
+          >
+            <span
+              nz-icon
+              nzType="close"
+              nzTheme="outline"
+              aria-hidden="true"
+            ></span>
+          </button>
+        }
+      </ng-container>
+    </nz-input-wrapper>
   </nz-flex>
   <p aria-live="polite">
     {{
