@@ -7,6 +7,7 @@ import {
   candidatesFor,
   normalisePlateInput,
   parsePlate,
+  stableExamplePlateForCode,
   voivodeshipSlug,
   type PlateType,
 } from '@plate-region/plate-domain';
@@ -18,6 +19,7 @@ import { countyHeading } from '../shared/county/county-heading';
 import { candidatesView, singleCounty } from './candidates-view';
 import type {
   CandidatesView,
+  CarPlate,
   PowiatView,
   ReadingView,
   ResultView,
@@ -305,4 +307,15 @@ export function plateDisplayText(plate: string): string {
     return normalised.groups.join(' ');
   }
   return plate;
+}
+
+/** The plate on the car: a complete registry code alone gets its example plate (D-54 Update #193). */
+export function carPlate(plate: string, view: ResultView): CarPlate {
+  const code =
+    view.kind === 'candidates' ? view.candidates.answer?.code : undefined;
+  const example =
+    code === undefined ? undefined : stableExamplePlateForCode(code);
+  return example === undefined
+    ? { text: plateDisplayText(plate), isExample: false }
+    : { text: example, isExample: true };
 }

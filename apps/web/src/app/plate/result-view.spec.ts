@@ -1,5 +1,5 @@
 import { county, voivodeship } from './plate.testing';
-import { resultPlateCode, resultView } from './result-view';
+import { carPlate, resultPlateCode, resultView } from './result-view';
 
 describe('resultPlateCode', () => {
   it('resolved → its code', () => {
@@ -32,6 +32,57 @@ describe('resultPlateCode', () => {
   it('otherwise undefined', () => {
     expect(resultPlateCode(resultView('WA12', 'en'))).toBeUndefined();
     expect(resultPlateCode(resultView('2A12345', 'en'))).toBeUndefined();
+  });
+});
+
+describe('carPlate', () => {
+  it('DJA → DJA 5753V', () => {
+    expect(carPlate('DJA', resultView('DJA', 'en'))).toEqual({
+      text: 'DJA 5753V',
+      isExample: true,
+    });
+  });
+
+  it('VJA → VJA 836JF', () => {
+    expect(carPlate('VJA', resultView('VJA', 'en'))).toEqual({
+      text: 'VJA 836JF',
+      isExample: true,
+    });
+  });
+
+  it('g d → GD 16743', () => {
+    expect(carPlate('g d', resultView('g d', 'en'))).toEqual({
+      text: 'GD 16743',
+      isExample: true,
+    });
+  });
+
+  it('GK → GK', () => {
+    expect(carPlate('GK', resultView('GK', 'en'))).toEqual({
+      text: 'GK',
+      isExample: false,
+    });
+  });
+
+  it('GD 1 → GD 1', () => {
+    expect(carPlate('GD 1', resultView('GD 1', 'en'))).toEqual({
+      text: 'GD 1',
+      isExample: false,
+    });
+  });
+
+  it('dw-12345 → DW 12345', () => {
+    expect(carPlate('dw-12345', resultView('dw-12345', 'en'))).toEqual({
+      text: 'DW 12345',
+      isExample: false,
+    });
+  });
+
+  it('HA12345 → HA12345', () => {
+    expect(carPlate('HA12345', resultView('HA12345', 'en'))).toEqual({
+      text: 'HA12345',
+      isExample: false,
+    });
   });
 });
 

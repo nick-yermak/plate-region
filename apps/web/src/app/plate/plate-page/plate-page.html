@@ -8,8 +8,8 @@
           <div class="car-card-content">
             <a routerLink="/">{{ 'plate.backHome' | transloco }}</a>
           </div>
-          <app-car-illustration>
-            <app-plate [plate]="plateText()" />
+          <app-car-illustration class="car">
+            <app-plate [plate]="carPlate().text" />
           </app-car-illustration>
         </div>
       </app-card>
@@ -77,9 +77,14 @@
               />
             }
           </div>
-          <app-car-illustration>
-            <app-plate [plate]="plateText()" />
-          </app-car-illustration>
+          <figure class="car">
+            <app-car-illustration>
+              <app-plate [plate]="carPlate().text" />
+            </app-car-illustration>
+            @if (carPlate().isExample) {
+              <figcaption>{{ 'plate.examplePlate' | transloco }}</figcaption>
+            }
+          </figure>
           @if (mapTarget() || rowCodesLink()) {
             <div class="actions">
               @if (mapTarget(); as target) {

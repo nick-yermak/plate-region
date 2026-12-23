@@ -20,11 +20,11 @@ import { PlateComponent } from '../../shared/plate/plate/plate';
 import type { LoadedMap, VoivodeshipLink } from '../plate.types';
 import { LanguageService } from '../../language/language.service';
 import { RESULT_MAP_LOADER, resultMapTarget } from '../result-map';
+import { carPlate, resultPlateCode, resultView } from '../result-view';
 import { MapBackdrop } from '../../shared/map/map-backdrop/map-backdrop';
 import { ResultReadingComponent } from '../result-reading/result-reading';
 import { CountyMapComponent } from '../../shared/map/county-map/county-map';
 import { CandidatesListComponent } from '../candidates-list/candidates-list';
-import { plateDisplayText, resultPlateCode, resultView } from '../result-view';
 import { CarIllustrationComponent } from '../car-illustration/car-illustration';
 import { VoivodeshipCardComponent } from '../voivodeship-card/voivodeship-card';
 import { MapDialogOpenButtonComponent } from '../map-dialog-open-button/map-dialog-open-button';
@@ -71,7 +71,9 @@ export class PlatePage {
     resultView(this.plate(), this.language()),
   );
 
-  protected readonly plateText = computed(() => plateDisplayText(this.plate()));
+  protected readonly carPlate = computed(() =>
+    carPlate(this.plate(), this.view()),
+  );
 
   protected readonly mapTarget = computed(() => resultMapTarget(this.plate()));
 
