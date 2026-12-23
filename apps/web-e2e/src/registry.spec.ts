@@ -70,23 +70,40 @@ test('registry-empty', { tag: '@mobile' }, async ({ page }) => {
   await expect(page.locator('app-codes-table')).toHaveCount(0);
 });
 
-test('registry-mobile-layout', { tag: '@mobile' }, async ({ page }) => {
-  for (const language of ['en', 'pl'] as const) {
-    await page.addInitScript((lang) => {
-      localStorage.setItem('pr-lang', lang);
-    }, language);
-    await page.goto('/registry');
-    const main = page.getByRole('main');
-    await expect(main.locator('tbody tr').first()).toBeVisible();
-    for (const width of [360, 424] as const) {
-      await page.setViewportSize({ width, height: 740 });
-      expect(await codesTableOverflow(page)).toEqual([]);
-      expect(
-        await page.evaluate(() => {
-          const { documentElement } = document;
-          return documentElement.scrollWidth <= documentElement.clientWidth;
-        }),
-      ).toBe(true);
-    }
+test('registry-mobile-layout-en', { tag: '@mobile' }, async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pr-lang', 'en');
+  });
+  await page.goto('/registry');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Registry');
+  for (const width of [360, 424] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    expect(await codesTableOverflow(page)).toEqual([]);
+    expect(
+      await page.evaluate(() => {
+        const { documentElement } = document;
+        return documentElement.scrollWidth <= documentElement.clientWidth;
+      }),
+    ).toBe(true);
+  }
+});
+
+test('registry-mobile-layout-pl', { tag: '@mobile' }, async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pr-lang', 'pl');
+  });
+  await page.goto('/registry');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Rejestr');
+  for (const width of [360, 424] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    expect(await codesTableOverflow(page)).toEqual([]);
+    expect(
+      await page.evaluate(() => {
+        const { documentElement } = document;
+        return documentElement.scrollWidth <= documentElement.clientWidth;
+      }),
+    ).toBe(true);
   }
 });

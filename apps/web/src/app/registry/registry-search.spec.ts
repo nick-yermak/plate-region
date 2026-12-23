@@ -35,7 +35,7 @@ describe('searchRegistryRows', () => {
     expect(joinedCodes(searchRegistryRows(query))).toEqual(['EL,ED', 'ELW']);
   });
 
-  it('el → EL rows and NE rows whose codes start with EL or NE', () => {
+  it('el → codes starting with EL, and the Elbląg and Ełk counties', () => {
     expect(joinedCodes(searchRegistryRows('el'))).toEqual([
       'EL,ED',
       'ELA',

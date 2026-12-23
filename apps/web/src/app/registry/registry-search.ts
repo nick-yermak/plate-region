@@ -4,6 +4,9 @@ import { codeRowsForRegion1, type CodeRow } from '../shared/codes/code-rows';
 
 export const registryRows = registry.region1.flatMap(codeRowsForRegion1);
 
+// The table shows "powiat" / "county", but the act name does not contain the word.
+const IGNORED_WORDS: ReadonlySet<string> = new Set(['powiat', 'county']);
+
 const indexedRows = registryRows.map((row) => ({
   row,
   words: searchWords(
@@ -16,19 +19,22 @@ const indexedRows = registryRows.map((row) => ({
   ),
 }));
 
-export function searchWords(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replaceAll('ł', 'l')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .split(/[^\p{L}\p{N}]/u)
-    .filter((word) => word !== '');
+function searchWords(text: string): string[] {
+  return (
+    text
+      .toLowerCase()
+      // NFD does not decompose ł.
+      .replaceAll('ł', 'l')
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .split(/[^\p{L}\p{N}]/u)
+      .filter((word) => word !== '')
+  );
 }
 
 export function searchRegistryRows(query: string): readonly CodeRow[] {
   const queryWords = searchWords(query).filter(
-    (word) => word !== 'powiat' && word !== 'county',
+    (word) => !IGNORED_WORDS.has(word),
   );
   if (queryWords.length === 0) {
     return registryRows;

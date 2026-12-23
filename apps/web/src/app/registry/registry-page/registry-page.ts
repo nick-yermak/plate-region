@@ -33,12 +33,6 @@ export class RegistryPage {
 
   readonly q = input<string>();
 
-  protected readonly language = this.languageService.language;
-
-  protected readonly matchingRows = computed(() =>
-    searchRegistryRows(this.q() ?? ''),
-  );
-
   protected readonly tabLinks = computed(() =>
     voivodeshipTabLinks(this.language()),
   );
@@ -49,6 +43,12 @@ export class RegistryPage {
 
   protected readonly tableRows = computed(() =>
     this.matchingRows().map((row) => codesTableRow(row, this.language())),
+  );
+
+  private readonly language = this.languageService.language;
+
+  private readonly matchingRows = computed(() =>
+    searchRegistryRows(this.q() ?? ''),
   );
 
   protected onSearchInput(event: Event): void {
