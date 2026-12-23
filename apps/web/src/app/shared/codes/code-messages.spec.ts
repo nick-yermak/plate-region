@@ -1,4 +1,4 @@
-import { formatDistrictList } from './voivodeship-messages';
+import { formatDistrictList } from './code-messages';
 
 describe('formatDistrictList', () => {
   it('joins districts with Intl.ListFormat conjunction in en and pl', () => {

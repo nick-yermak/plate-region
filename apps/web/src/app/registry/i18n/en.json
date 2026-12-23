@@ -1,5 +1,9 @@
 {
   "registry": {
-    "title": "Registry"
+    "title": "Registry",
+    "search": "County or code",
+    "clear": "Clear the search",
+    "placeholder": "e.g. Lodz or EL",
+    "empty": "Nothing matches “{{query}}”. Search by county, seat, Warsaw district or plate code."
   }
 }

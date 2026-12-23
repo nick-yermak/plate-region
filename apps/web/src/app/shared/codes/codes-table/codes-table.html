@@ -6,10 +6,10 @@
 >
   <thead>
     <tr>
-      <th>{{ 'voivodeship.table.county' | transloco }}</th>
-      <th>{{ 'voivodeship.table.codes' | transloco }}</th>
+      <th>{{ 'codes.table.county' | transloco }}</th>
+      <th>{{ 'codes.table.codes' | transloco }}</th>
       <th class="shrink-col plate-header">
-        {{ 'voivodeship.table.plate' | transloco }}
+        {{ 'codes.table.plate' | transloco }}
       </th>
     </tr>
   </thead>
@@ -24,7 +24,7 @@
           @let county =
             row.districts === null
               ? (row.county.key | transloco: row.county.params)
-              : ('voivodeship.table.countyWithDistricts'
+              : ('codes.table.countyWithDistricts'
                 | transloco
                   : {
                       county: (row.county.key | transloco: row.county.params),
@@ -39,7 +39,7 @@
               type="button"
               class="map-button"
               [attr.aria-label]="
-                'voivodeship.table.showOnMap' | transloco: { county }
+                'codes.table.showOnMap' | transloco: { county }
               "
               (click)="onMapClick(row.codes[0], $event)"
             >

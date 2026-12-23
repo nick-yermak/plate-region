@@ -1,0 +1,59 @@
+<nz-flex nzVertical nzGap="middle">
+  <h1>{{ 'registry.title' | transloco }}</h1>
+  <app-voivodeship-tabs [links]="tabLinks()" [currentSlug]="null" />
+  <nz-flex nzVertical>
+    <label for="registry-search">{{ 'registry.search' | transloco }}</label>
+    <nz-input-wrapper class="search-field">
+      <input
+        nz-input
+        nzSize="large"
+        type="search"
+        id="registry-search"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        [value]="q() ?? ''"
+        [placeholder]="'registry.placeholder' | transloco"
+        (input)="onSearchInput($event)"
+        #searchField
+      />
+      <ng-container nzInputSuffix>
+        @if (q()) {
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            [attr.aria-label]="'registry.clear' | transloco"
+            (click)="onClear()"
+          >
+            <span
+              nz-icon
+              nzType="close"
+              nzTheme="outline"
+              aria-hidden="true"
+            ></span>
+          </button>
+        }
+      </ng-container>
+    </nz-input-wrapper>
+  </nz-flex>
+  <p aria-live="polite">
+    {{
+      counts().key
+        | transloco
+          : {
+              counties:
+                (counts().counties.key | transloco: counts().counties.params),
+              codes: (counts().codes.key | transloco: counts().codes.params),
+            }
+    }}
+  </p>
+  @if (tableRows().length > 0) {
+    <app-codes-table [rows]="tableRows()" />
+  } @else {
+    <p>
+      {{ 'registry.empty' | transloco: { query: q() ?? '' } }}
+    </p>
+  }
+</nz-flex>

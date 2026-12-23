@@ -2,27 +2,6 @@
   "voivodeship": {
     "heading": "{{name}} Voivodeship",
     "letters": "Codes begin with {{letters}}",
-    "counts": "{{counties}} · {{codes}}",
-    "counties": {
-      "one": "{{count}} county",
-      "few": "{{count}} counties",
-      "many": "{{count}} counties",
-      "other": "{{count}} counties"
-    },
-    "codes": {
-      "one": "{{count}} code",
-      "few": "{{count}} codes",
-      "many": "{{count}} codes",
-      "other": "{{count}} codes"
-    },
-    "tabsLabel": "Voivodeships",
-    "table": {
-      "county": "County",
-      "codes": "Codes",
-      "countyWithDistricts": "{{county}} — {{districts}}",
-      "plate": "Example plate",
-      "showOnMap": "Show on the map: {{county}}"
-    },
     "notFound": {
       "heading": "Voivodeship not found",
       "backHome": "Search for another plate"

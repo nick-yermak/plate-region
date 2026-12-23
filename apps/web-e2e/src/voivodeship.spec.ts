@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { codesTableOverflow } from './support/codes-table';
 import {
   overflowingPlateTexts,
   PLATE_TEXT_TOLERANCE_PX,
@@ -7,26 +8,29 @@ import {
   waitForPlateFont,
 } from './support/plate';
 
-const TABLE_WIDTH_TOLERANCE_PX = 0.5;
 // The narrowest supported phone, and the narrowest viewport with the 160 px
-// plate (breakpoint in voivodeship-codes-table.less).
+// plate (breakpoint in codes-table.less).
 const TIGHT_TABLE_VIEWPORTS_PX = [360, 424] as const;
 
 async function offendingPlateCodes(page: Page): Promise<string[]> {
   // Compare with clientWidth: in mobile emulation innerWidth grows with
   // overflowing content (measured 370 and 396 at a 360 viewport).
   return page.evaluate(() =>
-    [
-      ...document.querySelectorAll('app-voivodeship-codes-table app-plate'),
-    ].flatMap((el) => {
-      const box = el.getBoundingClientRect();
-      const tr = el.closest('tr');
-      const withId =
-        tr === null ? null : tr.matches('[id]') ? tr : tr.querySelector('[id]');
-      const code = withId?.id ?? '?';
-      const limit = document.documentElement.clientWidth;
-      return box.left < -0.5 || box.right > limit + 0.5 ? [code] : [];
-    }),
+    [...document.querySelectorAll('app-codes-table app-plate')].flatMap(
+      (el) => {
+        const box = el.getBoundingClientRect();
+        const tr = el.closest('tr');
+        const withId =
+          tr === null
+            ? null
+            : tr.matches('[id]')
+              ? tr
+              : tr.querySelector('[id]');
+        const code = withId?.id ?? '?';
+        const limit = document.documentElement.clientWidth;
+        return box.left < -0.5 || box.right > limit + 0.5 ? [code] : [];
+      },
+    ),
   );
 }
 
@@ -55,8 +59,9 @@ async function voivodeshipTabHrefs(
         return href;
       }),
     );
-  expect(hrefs).toHaveLength(16);
-  return hrefs;
+  expect(hrefs).toHaveLength(17);
+  expect(hrefs[0]).toBe('/registry');
+  return hrefs.slice(1);
 }
 
 async function expectRowGeometryInViewport(row: Locator): Promise<void> {
@@ -263,14 +268,12 @@ test('voivodeship-code-link', { tag: '@desktop' }, async ({ page }) => {
 test('voivodeship-codes-once', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/voivodeship/dolnoslaskie');
   const main = page.getByRole('main');
-  await expect(
-    main.locator('app-voivodeship-codes-table a[id]').first(),
-  ).toBeVisible();
+  await expect(main.locator('app-codes-table a[id]').first()).toBeVisible();
   const hrefs = await voivodeshipTabHrefs(main, 'Voivodeships');
   const ids: string[] = [];
   for (const href of hrefs) {
     await page.goto(href);
-    const codeLinks = main.locator('app-voivodeship-codes-table a[id]');
+    const codeLinks = main.locator('app-codes-table a[id]');
     await expect(codeLinks.first()).toBeVisible();
     const pageIds = await codeLinks.evaluateAll((anchors) =>
       anchors.map((a) => a.id),
@@ -299,24 +302,6 @@ test('voivodeship-language-switch', { tag: '@desktop' }, async ({ page }) => {
   );
   await expect(page.getByRole('main')).toContainText('30 powiatów · 64 kody');
 });
-
-// The page has 16 px side padding, so a table wider than its container can
-// still end inside the viewport: compare it with the container.
-async function codesTableOverflow(page: Page): Promise<string[]> {
-  return page
-    .locator('app-voivodeship-codes-table')
-    .evaluate((host, tolerance) => {
-      const table = host.querySelector('table');
-      if (table === null) {
-        throw new Error('codes table missing');
-      }
-      const tableWidth = table.getBoundingClientRect().width;
-      const hostWidth = host.getBoundingClientRect().width;
-      return tableWidth > hostWidth + tolerance
-        ? [`table ${tableWidth.toFixed(2)} > container ${hostWidth.toFixed(2)}`]
-        : [];
-    }, TABLE_WIDTH_TOLERANCE_PX);
-}
 
 async function collectMobileLayoutOffenders(
   page: Page,
@@ -379,7 +364,7 @@ test('voivodeship-mobile-layout-pl', { tag: '@mobile' }, async ({ page }) => {
   expect(await collectMobileLayoutOffenders(page, 'Województwa')).toEqual([]);
 });
 
-// The arithmetic behind 424 is in voivodeship-codes-table.less.
+// The arithmetic behind 424 is in codes-table.less.
 test('voivodeship-plate-breakpoint', { tag: '@desktop' }, async ({ page }) => {
   await page.setViewportSize({ width: 424, height: 740 });
   await page.goto('/voivodeship/podlaskie');
@@ -388,7 +373,7 @@ test('voivodeship-plate-breakpoint', { tag: '@desktop' }, async ({ page }) => {
     .getByRole('button', { name: 'Polski' })
     .click();
   const main = page.getByRole('main');
-  const plates = main.locator('app-voivodeship-codes-table app-plate');
+  const plates = main.locator('app-codes-table app-plate');
   await expect(plates.first()).toBeVisible();
   for (const plate of await plates.all()) {
     const width = await plate.evaluate(

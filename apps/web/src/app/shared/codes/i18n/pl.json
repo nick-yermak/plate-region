@@ -1,0 +1,26 @@
+{
+  "codes": {
+    "allTab": "Wszystkie",
+    "counts": "{{counties}} · {{codes}}",
+    "counties": {
+      "one": "{{count}} powiat",
+      "few": "{{count}} powiaty",
+      "many": "{{count}} powiatów",
+      "other": "{{count}} powiatu"
+    },
+    "codes": {
+      "one": "{{count}} kod",
+      "few": "{{count}} kody",
+      "many": "{{count}} kodów",
+      "other": "{{count}} kodu"
+    },
+    "tabsLabel": "Województwa",
+    "table": {
+      "county": "Powiat",
+      "codes": "Kody",
+      "countyWithDistricts": "{{county}} — {{districts}}",
+      "plate": "Przykładowa tablica",
+      "showOnMap": "Pokaż na mapie: {{county}}"
+    }
+  }
+}

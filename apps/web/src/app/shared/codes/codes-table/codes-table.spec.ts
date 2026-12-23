@@ -3,21 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
-import { TRANSLOCO_TESTING } from '../../i18n/testing-langs';
-import { PlateComponent } from '../../shared/plate/plate/plate';
-import { VoivodeshipCodesTable } from './voivodeship-codes-table';
+import { CodesTable } from './codes-table';
+import { PlateComponent } from '../../plate/plate/plate';
+import { TRANSLOCO_TESTING } from '../../../i18n/testing-langs';
 
-describe('VoivodeshipCodesTable', () => {
+describe('CodesTable', () => {
   it('renders multi-code links, county and one plate', async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        VoivodeshipCodesTable,
-        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
-      ],
+      imports: [CodesTable, TranslocoTestingModule.forRoot(TRANSLOCO_TESTING)],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(VoivodeshipCodesTable);
+    const fixture = TestBed.createComponent(CodesTable);
     fixture.componentRef.setInput('rows', [
       {
         codes: ['DW', 'DX'] as const,
@@ -52,14 +49,11 @@ describe('VoivodeshipCodesTable', () => {
 
   it('marks only the row whose codes include targetCode', async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        VoivodeshipCodesTable,
-        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
-      ],
+      imports: [CodesTable, TranslocoTestingModule.forRoot(TRANSLOCO_TESTING)],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(VoivodeshipCodesTable);
+    const fixture = TestBed.createComponent(CodesTable);
     fixture.componentRef.setInput('rows', [
       {
         codes: ['DW', 'DX'] as const,
@@ -95,14 +89,11 @@ describe('VoivodeshipCodesTable', () => {
 
   it('renders county with districts in en', async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        VoivodeshipCodesTable,
-        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
-      ],
+      imports: [CodesTable, TranslocoTestingModule.forRoot(TRANSLOCO_TESTING)],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(VoivodeshipCodesTable);
+    const fixture = TestBed.createComponent(CodesTable);
     fixture.componentRef.setInput('rows', [
       {
         codes: ['WW', 'AW'] as const,
@@ -134,21 +125,18 @@ describe('VoivodeshipCodesTable', () => {
       },
     ];
     await TestBed.configureTestingModule({
-      imports: [
-        VoivodeshipCodesTable,
-        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
-      ],
+      imports: [CodesTable, TranslocoTestingModule.forRoot(TRANSLOCO_TESTING)],
       providers: [provideRouter([])],
     }).compileComponents();
 
-    const withoutButtons = TestBed.createComponent(VoivodeshipCodesTable);
+    const withoutButtons = TestBed.createComponent(CodesTable);
     withoutButtons.componentRef.setInput('rows', rows);
     await withoutButtons.whenStable();
     expect(
       withoutButtons.nativeElement.querySelector('button.map-button'),
     ).toBeNull();
 
-    const fixture = TestBed.createComponent(VoivodeshipCodesTable);
+    const fixture = TestBed.createComponent(CodesTable);
     fixture.componentRef.setInput('rows', rows);
     fixture.componentRef.setInput('mapButtons', true);
     await fixture.whenStable();

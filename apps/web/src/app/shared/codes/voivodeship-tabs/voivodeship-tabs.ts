@@ -28,5 +28,5 @@ export type VoivodeshipTabLink = {
 })
 export class VoivodeshipTabs {
   readonly links = input.required<readonly VoivodeshipTabLink[]>();
-  readonly currentSlug = input.required<string>();
+  readonly currentSlug = input.required<string | null>();
 }

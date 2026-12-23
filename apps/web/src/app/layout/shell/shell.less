@@ -7,6 +7,7 @@ nz-content {
   // Quoted so Less does not evaluate CSS max() as its own function.
   padding-inline: ~'calc(var(--pr-layout-padding-inline) + max(0px, (100% - var(--pr-layout-max-width)) / 2))';
   padding-top: var(--pr-content-padding-top);
+  padding-bottom: var(--pr-content-padding-bottom);
 }
 
 @media (width < 768px) {
