@@ -82,6 +82,29 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+// Text links are underlined by default (WCAG 1.4.1). Links that already look like
+// controls are excluded here and keep Ant's `text-decoration: none` in every state.
+// The tabs overflow menu renders in an overlay outside `.ant-tabs`, hence `.ant-dropdown a`.
+// Specificity (0,1,2) beats Ant's `a:hover`, `a:active` and `a:focus` (0,1,1).
+a:not(
+  .header-brand,
+  .ant-btn,
+  .main-codes-tag,
+  .ant-menu a,
+  .ant-tabs a,
+  .ant-dropdown a
+) {
+  text-decoration: underline 1px
+    color-mix(in srgb, currentColor 70%, transparent);
+  text-underline-offset: 0.2em;
+
+  &:hover,
+  &:focus,
+  &:active {
+    text-decoration-color: currentColor;
+  }
+}
+
 // Home Search must not move when the error tip appears; NZ renders explain outside the
 // component template, so the rule cannot live in emulated component styles (D-28).
 .pr-home-search .ant-form-item-explain {

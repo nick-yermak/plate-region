@@ -43,6 +43,18 @@ export async function resolveCssColor(
 }
 
 export function parseCssColor(value: string): Rgba {
+  // Chromium serialises a computed color-mix(in srgb, …) as color(srgb r g b / a), channels 0–1.
+  const srgb = value.match(
+    /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/,
+  );
+  if (srgb !== null) {
+    return {
+      r: Number(srgb[1]) * 255,
+      g: Number(srgb[2]) * 255,
+      b: Number(srgb[3]) * 255,
+      a: srgb[4] === undefined ? 1 : Number(srgb[4]),
+    };
+  }
   const match = value.match(
     /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i,
   );
