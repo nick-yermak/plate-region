@@ -252,6 +252,27 @@ test(
 );
 
 test(
+  'content-padding-bottom',
+  { tag: ['@desktop', '@mobile'] },
+  async ({ page }) => {
+    for (const path of ['/', '/registry', '/voivodeship/opolskie'] as const) {
+      await page.goto(path);
+      const main = page.getByRole('main');
+      await expect
+        .poll(() => main.evaluate((el) => getComputedStyle(el).paddingBottom))
+        .toBe('24px');
+      if (path === '/') {
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollHeight <= window.innerHeight,
+          ),
+        ).toBe(true);
+      }
+    }
+  },
+);
+
+test(
   'shell-header-content-edges-1280',
   { tag: '@desktop' },
   async ({ page }) => {
