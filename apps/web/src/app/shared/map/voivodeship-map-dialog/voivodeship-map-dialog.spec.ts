@@ -136,7 +136,7 @@ describe('VoivodeshipMapDialogComponent', () => {
         VoivodeshipMapDialogComponent,
         TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
       ],
-      providers: [provideRouter([{ path: 'voivodeship/:slug', children: [] }])],
+      providers: [provideRouter([{ path: 'registry/:slug', children: [] }])],
     }).compileComponents();
     const fixture = TestBed.createComponent(VoivodeshipMapDialogComponent);
     fixture.componentRef.setInput('open', open);
@@ -165,7 +165,7 @@ describe('VoivodeshipMapDialogComponent', () => {
         VoivodeshipMapDialogComponent,
         TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
       ],
-      providers: [provideRouter([{ path: 'voivodeship/:slug', children: [] }])],
+      providers: [provideRouter([{ path: 'registry/:slug', children: [] }])],
     }).compileComponents();
     const fixture = TestBed.createComponent(VoivodeshipMapDialogComponent);
     fixture.componentRef.setInput('open', true);

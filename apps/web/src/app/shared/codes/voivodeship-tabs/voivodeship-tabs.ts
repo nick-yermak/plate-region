@@ -1,6 +1,6 @@
 import { RouterLink } from '@angular/router';
-import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Component, computed, input } from '@angular/core';
 import {
   NzTabComponent,
   NzTabLinkDirective,
@@ -29,4 +29,13 @@ export type VoivodeshipTabLink = {
 export class VoivodeshipTabs {
   readonly links = input.required<readonly VoivodeshipTabLink[]>();
   readonly currentSlug = input.required<string | null>();
+
+  // "All" comes first and has no slug, so a missing slug gives index 0.
+  protected readonly selectedIndex = computed(
+    () =>
+      this.links().findIndex((link) => link.slug === this.currentSlug()) + 1,
+  );
+
+  // Only the URL selects a tab; a ctrl-click opens a page elsewhere.
+  protected readonly keepSelection = (): boolean => false;
 }

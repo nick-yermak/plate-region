@@ -28,7 +28,7 @@ describe('VoivodeshipCodesLinkComponent', () => {
     const fixture = await render({ slug: 'pomorskie', fragment: 'GMB' });
     const root = fixture.nativeElement as HTMLElement;
     const link = root.querySelector<HTMLAnchorElement>('a');
-    expect(link?.getAttribute('href')).toBe('/voivodeship/pomorskie#GMB');
+    expect(link?.getAttribute('href')).toBe('/registry/pomorskie#GMB');
     expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Codes in the voivodeship',
     );
@@ -39,7 +39,7 @@ describe('VoivodeshipCodesLinkComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const link = root.querySelector<HTMLAnchorElement>('a.ant-btn');
     expect(link?.classList.contains('ant-btn')).toBe(true);
-    expect(link?.getAttribute('href')).toBe('/voivodeship/dolnoslaskie#DW');
+    expect(link?.getAttribute('href')).toBe('/registry/dolnoslaskie#DW');
     expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toContain(
       testingText('en', 'plate.reading.codesLink'),
     );
@@ -49,7 +49,7 @@ describe('VoivodeshipCodesLinkComponent', () => {
     const fixture = await render({ slug: 'mazowieckie', fragment: undefined });
     const root = fixture.nativeElement as HTMLElement;
     const link = root.querySelector<HTMLAnchorElement>('a.ant-btn');
-    expect(link?.getAttribute('href')).toBe('/voivodeship/mazowieckie');
+    expect(link?.getAttribute('href')).toBe('/registry/mazowieckie');
     expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toContain(
       testingText('en', 'plate.reading.codesLink'),
     );

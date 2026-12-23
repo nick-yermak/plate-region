@@ -1,5 +1,9 @@
 <nav [attr.aria-label]="'codes.tabsLabel' | transloco">
-  <nz-tabs nzLinkRouter nzType="line" [nzLinkExact]="false">
+  <nz-tabs
+    nzType="line"
+    [nzSelectedIndex]="selectedIndex()"
+    [nzCanDeactivate]="keepSelection"
+  >
     <nz-tab>
       <a
         *nzTabLink
@@ -14,7 +18,7 @@
         <a
           *nzTabLink
           nz-tab-link
-          [routerLink]="['/voivodeship', link.slug]"
+          [routerLink]="['/registry', link.slug]"
           [attr.aria-current]="link.slug === currentSlug() ? 'page' : null"
           >{{ link.label }}</a
         >

@@ -5,7 +5,7 @@
   @if (answerName(); as name) {
     <p>
       <a
-        [routerLink]="['/voivodeship', voivodeshipLink.slug]"
+        [routerLink]="['/registry', voivodeshipLink.slug]"
         [fragment]="voivodeshipLink.fragment"
       >
         {{ 'plate.reading.countyLink' | transloco: { name } }}

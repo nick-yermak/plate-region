@@ -82,7 +82,7 @@ describe('CountyMapComponent', () => {
     expect(tooltip?.textContent).toContain('Wrocław');
     expect(tooltip?.textContent).toContain('DW, DX, VW, VX');
     const link = tooltip?.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/voivodeship/dolnoslaskie#DW');
+    expect(link?.getAttribute('href')).toBe('/registry/dolnoslaskie#DW');
   });
 
   it('closes the tooltip on Escape', async () => {

@@ -49,7 +49,7 @@ describe('VoivodeshipCardComponent', () => {
     const fixture = await render('en');
     const gdName = testingText('en', 'county.heading.city', { seat: 'Gdańsk' });
     const link = fixture.nativeElement.querySelector(
-      'a[href="/voivodeship/pomorskie#GD"]',
+      'a[href="/registry/pomorskie#GD"]',
     ) as HTMLAnchorElement | null;
     expect(link).not.toBeNull();
     expect(link?.getAttribute('title')).toBe(gdName);

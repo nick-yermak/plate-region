@@ -11,7 +11,7 @@
     },
     "district": "{{name}}, Warszawa",
     "codes": "Wyróżniki: {{codes}}",
-    "tableLink": "Pokaż na stronie województwa",
+    "tableLink": "Pokaż w rejestrze",
     "dialogTitle": "Województwo {{name}}",
     "dialogClose": "Zamknij",
     "panel": {

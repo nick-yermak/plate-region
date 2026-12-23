@@ -12,7 +12,7 @@ export const appRoutes: Route[] = [
       import('./plate/plate-page/plate-page').then((m) => m.PlatePage),
   },
   {
-    path: 'voivodeship/:slug',
+    path: 'registry/:slug',
     loadComponent: () =>
       import('./voivodeship/voivodeship-page/voivodeship-page').then(
         (m) => m.VoivodeshipPage,
@@ -35,5 +35,7 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('./about/about-page/about-page').then((m) => m.AboutPage),
   },
+  // Relative, so the router keeps the query and the fragment.
+  { path: 'voivodeship/:slug', redirectTo: 'registry/:slug' },
   { path: '**', redirectTo: '' },
 ];

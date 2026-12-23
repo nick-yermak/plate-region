@@ -11,7 +11,7 @@
     },
     "district": "{{name}}, Warsaw",
     "codes": "Codes: {{codes}}",
-    "tableLink": "Show on the voivodeship page",
+    "tableLink": "Show in the registry",
     "dialogTitle": "{{name}} Voivodeship",
     "dialogClose": "Close",
     "panel": {
