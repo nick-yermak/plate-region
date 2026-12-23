@@ -32,6 +32,9 @@ test('registry-search-url', { tag: '@desktop' }, async ({ page }) => {
   await expect(main.locator('[role="tab"][aria-selected="true"]')).toHaveText(
     'All',
   );
+  await expect(
+    page.getByRole('banner').locator('.ant-menu-item-selected'),
+  ).toHaveText('Registry');
   await main.getByRole('link', { name: 'KN', exact: true }).click();
   await expect(page).toHaveURL('/plate/KN');
   await page.goBack();

@@ -5,7 +5,7 @@
 >
   <ul nz-menu [nzMode]="mode()">
     @for (link of links(); track link.path) {
-      <li nz-menu-item nzMatchRouter nzMatchRouterExact>
+      <li nz-menu-item nzMatchRouter [nzMatchRouterExact]="link.path === '/'">
         @if (pending()) {
           <nz-skeleton-element
             nzType="button"
