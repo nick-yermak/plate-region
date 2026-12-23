@@ -11,6 +11,11 @@ export interface VoivodeshipLink {
   readonly fragment: string | undefined;
 }
 
+export interface CarPlate {
+  readonly text: string;
+  readonly isExample: boolean;
+}
+
 export interface PowiatView {
   readonly name: string;
   readonly kindKey: 'plate.kind.city' | 'plate.kind.land';

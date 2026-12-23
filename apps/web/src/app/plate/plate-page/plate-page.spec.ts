@@ -476,4 +476,25 @@ describe('PlatePage', () => {
     await vi.waitFor(() => expect(calls.length).toBe(2));
     expect(fixture.nativeElement.querySelector('app-county-map')).toBeNull();
   });
+
+  it('captions the car plate as an example for the code DJA', async () => {
+    const fixture = await renderPage('DJA');
+    const figure = fixture.nativeElement.querySelector(
+      'figure',
+    ) as HTMLElement | null;
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('app-plate')?.textContent?.trim()).toBe(
+      'DJA 5753V',
+    );
+    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe(
+      'Example plate',
+    );
+  });
+
+  it('shows no example caption for a typed plate', async () => {
+    const fixture = await renderPage('DW 12345');
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('figure')).not.toBeNull();
+    expect(root.querySelector('figcaption')).toBeNull();
+  });
 });
