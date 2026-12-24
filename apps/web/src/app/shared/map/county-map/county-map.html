@@ -121,7 +121,7 @@
         {{ 'map.codes' | transloco: { codes: area.codes.join(', ') } }}
       </p>
       <a
-        [routerLink]="['/voivodeship', area.link.slug]"
+        [routerLink]="['/registry', area.link.slug]"
         [fragment]="area.link.fragment"
       >
         {{ 'map.tableLink' | transloco }}

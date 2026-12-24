@@ -54,7 +54,7 @@ test(
       main.getByRole('link', { name: 'All', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
     await main.getByRole('link', { name: 'Lower Silesian' }).click();
-    await expect(page).toHaveURL(/\/voivodeship\/dolnoslaskie$/);
+    await expect(page).toHaveURL(/\/registry\/dolnoslaskie$/);
     await expect(main.locator('tbody tr')).toHaveCount(30);
     await main.getByRole('link', { name: 'All', exact: true }).click();
     await expect(page).toHaveURL(/\/registry$/);

@@ -148,7 +148,7 @@ describe('CandidatesListComponent', () => {
       fragment: 'GD',
     });
     const link = fixture.nativeElement.querySelector(
-      'a[href="/voivodeship/pomorskie#GD"]',
+      'a[href="/registry/pomorskie#GD"]',
     );
     expect(link).not.toBeNull();
     expect(link?.textContent?.trim()).toBe(

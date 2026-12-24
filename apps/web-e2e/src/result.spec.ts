@@ -20,7 +20,7 @@ test('result-resolved-svg-car', { tag: '@desktop' }, async ({ page }) => {
   ).toBeVisible();
   await expect(
     main.getByRole('link', { name: 'Codes in the voivodeship' }),
-  ).toHaveAttribute('href', '/voivodeship/dolnoslaskie#DW');
+  ).toHaveAttribute('href', '/registry/dolnoslaskie#DW');
 });
 
 test('result-invalid-input', { tag: '@desktop' }, async ({ page }) => {
@@ -32,7 +32,7 @@ test('result-invalid-input', { tag: '@desktop' }, async ({ page }) => {
   await expect(
     main.getByRole('link', { name: 'Search for another plate' }),
   ).toHaveAttribute('href', '/');
-  await expect(main.locator('a[href^="/voivodeship/"]')).toHaveCount(0);
+  await expect(main.locator('a[href^="/registry/"]')).toHaveCount(0);
 });
 
 test('result-not-in-registry', { tag: '@desktop' }, async ({ page }) => {
@@ -44,7 +44,7 @@ test('result-not-in-registry', { tag: '@desktop' }, async ({ page }) => {
   await expect(
     main.getByRole('link', { name: 'Search for another plate' }),
   ).toHaveAttribute('href', '/');
-  await expect(main.locator('a[href^="/voivodeship/"]')).toHaveCount(0);
+  await expect(main.locator('a[href^="/registry/"]')).toHaveCount(0);
 });
 
 test('result-share-reload', { tag: '@desktop' }, async ({ page }) => {
@@ -63,7 +63,7 @@ test('result-share-reload', { tag: '@desktop' }, async ({ page }) => {
   ).toBeVisible();
   await expect(
     main.getByRole('link', { name: 'Codes in the voivodeship' }),
-  ).toHaveAttribute('href', '/voivodeship/dolnoslaskie#DW');
+  ).toHaveAttribute('href', '/registry/dolnoslaskie#DW');
 });
 
 test('result-warsaw-district', { tag: '@desktop' }, async ({ page }) => {

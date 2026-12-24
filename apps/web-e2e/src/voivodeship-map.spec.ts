@@ -24,7 +24,7 @@ async function openRowMap(page: Page, code: string): Promise<Locator> {
 }
 
 test('map-voivodeship-row-dialog', { tag: '@desktop' }, async ({ page }) => {
-  await page.goto('/voivodeship/podlaskie');
+  await page.goto('/registry/podlaskie');
   const row = page.getByRole('main').locator('tr:has(#BIA)');
   const button = row.locator('button.map-button');
   const dialog = await openRowMap(page, 'BIA');
@@ -46,7 +46,7 @@ test(
     await page.addInitScript(() => {
       localStorage.setItem('pr-lang', 'pl');
     });
-    await page.goto('/voivodeship/podlaskie');
+    await page.goto('/registry/podlaskie');
     const dialog = await openRowMap(page, 'BIA');
     const box = await boxOf(dialog);
     const viewport = page.viewportSize();
@@ -101,7 +101,7 @@ test(
 );
 
 test('map-voivodeship-row-warsaw', { tag: '@desktop' }, async ({ page }) => {
-  await page.goto('/voivodeship/mazowieckie');
+  await page.goto('/registry/mazowieckie');
   const dialog = await openRowMap(page, 'WW');
   await expect(dialog.locator('.area-filled')).toHaveCount(3);
   await expect(dialog.locator('.map-dialog-panel')).toContainText('Rembertów');
@@ -111,7 +111,7 @@ test(
   'map-voivodeship-row-table-link',
   { tag: ['@desktop', '@mobile'] },
   async ({ page }) => {
-    await page.goto('/voivodeship/mazowieckie');
+    await page.goto('/registry/mazowieckie');
     await followWlsFromWci(page);
     await expect(page).toHaveURL(/#WLS$/);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -127,9 +127,7 @@ async function followWlsFromWci(page: Page): Promise<void> {
   );
   await page.mouse.click(point.x + point.width / 2, point.y + point.height / 2);
   await expect(dialog.locator('.map-dialog-panel')).toContainText('WLS');
-  await dialog
-    .getByRole('link', { name: 'Show on the voivodeship page' })
-    .click();
+  await dialog.getByRole('link', { name: 'Show in the registry' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 10_000 });
   await expect(page).toHaveURL(/#WLS$/);
   const row = page.getByRole('main').locator('tr:has(#WLS)');
@@ -138,13 +136,13 @@ async function followWlsFromWci(page: Page): Promise<void> {
 }
 
 test('map-voivodeship-row-back', { tag: '@desktop' }, async ({ page }) => {
-  await page.goto('/voivodeship/opolskie');
+  await page.goto('/registry/opolskie');
   await page
     .getByRole('main')
     .getByRole('navigation', { name: 'Voivodeships' })
     .getByRole('link', { name: 'Podlaskie' })
     .click();
-  await expect(page).toHaveURL(/\/voivodeship\/podlaskie$/);
+  await expect(page).toHaveURL(/\/registry\/podlaskie$/);
   await openRowMap(page, 'BIA');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(

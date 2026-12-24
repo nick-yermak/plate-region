@@ -42,12 +42,12 @@ Living specification of `apps/web` screens and behaviour. UI issues of Epic 2 re
 - Covers every `ParseResult` variant, including service and military plates (a heading per series, D-54), unknown codes (`not-in-registry`), ambiguous readings and invalid input.
 - A short code or an incomplete plate with candidates (`candidatesFor`) shows them under the car: the answer county as the heading when a county's code equals the whole normalised input, otherwise the voivodeship and a counted list of every county (D-54 Update #115). When there is no answer and exactly one county, the page shows that county as a reading with an incomplete-plate note and no plate type row (D-54 Update #166).
 
-### Voivodeship — `/voivodeship/:slug`
+### Voivodeship — `/registry/:slug`
 
 - One page per voivodeship (16); any other slug shows a not-found message with a link home (D-58).
-- URL: the slug is the ASCII form of the Polish name (`mazowieckie`, `slaskie`, `warminsko-mazurskie`). Not by letter: some voivodeships have two letters.
+- URL: the slug is the ASCII form of the Polish name (`mazowieckie`, `slaskie`, `warminsko-mazurskie`). Not by letter: some voivodeships have two letters. Old `/voivodeship/:slug` links redirect here with their query and fragment (D-58 Update #191).
 - Heading: the voivodeship name, then its letters and the counts of counties and codes.
-- Tabs (`nz-tabs`) link "All" (the registry, D-68) and all 16 voivodeships; the current one is selected.
+- Tabs (`nz-tabs`) link "All" (the registry, D-68) and all 16 voivodeships; the current one is selected. Query parameters do not change the selected tab (D-68 Update #191).
 - A map button in every table row, after the county name, opens the voivodeship map dialog of the result page with the row's county filled; a Warsaw row opens the district map with its districts filled. The dialog's table link closes it and moves to the row of the picked county (D-58 Update #150). A map of Poland on this page is a Backlog follow-up (#147).
 - An `nz-table` with one row per county: the county, its codes and an example plate of its first code shown with the plate component; m.st. Warszawa has a row per district group (D-57); the same code always shows the same plate (D-44 Update #93).
 - Each code is a link to its result page and an anchor (`#DW`); the result page links to the plate's own code, and the page opens scrolled to the row holding it, highlighted.

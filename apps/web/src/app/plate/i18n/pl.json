@@ -41,7 +41,7 @@
       "type": "Rodzaj tablicy",
       "possibleTypes": "Możliwe rodzaje tablicy",
       "countyValue": "{{name}} ({{kind}})",
-      "countyLink": "{{name}} na stronie województwa",
+      "countyLink": "{{name}} w rejestrze",
       "codesLink": "Kody w województwie"
     },
     "voivodeshipCard": {

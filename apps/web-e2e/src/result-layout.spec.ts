@@ -385,7 +385,7 @@ test('result-actions', { tag: '@desktop' }, async ({ page }) => {
   await page.goto('/plate/GMB%202397T');
   await expect(
     page.getByRole('link', { name: 'Codes in the voivodeship' }),
-  ).toHaveAttribute('href', '/voivodeship/pomorskie#GMB');
+  ).toHaveAttribute('href', '/registry/pomorskie#GMB');
   const button = page.locator('button.map-dialog-open');
   await page.evaluate(() => {
     document.documentElement.style.setProperty(
@@ -625,7 +625,7 @@ test('result-states-layout', { tag: '@desktop' }, async ({ page }) => {
   await expect(gdTag).toBeVisible();
   await expect(gdTag).toHaveAttribute('href', /#GD$/);
   await gdTag.click();
-  await expect(page).toHaveURL(/\/voivodeship\/pomorskie#GD/);
+  await expect(page).toHaveURL(/\/registry\/pomorskie#GD/);
   await expect(page.locator('#GD')).toBeVisible();
   await page.goto('/plate/G%2012345');
   await expect(page.locator('button.map-dialog-open')).toHaveText(
