@@ -21,6 +21,7 @@ import type { LoadedMap, VoivodeshipLink } from '../plate.types';
 import { LanguageService } from '../../language/language.service';
 import { RESULT_MAP_LOADER, resultMapTarget } from '../result-map';
 import { carPlate, resultPlateCode, resultView } from '../result-view';
+import type { LoadedDialogMap } from '../../shared/map/dialog-map.types';
 import { MapBackdrop } from '../../shared/map/map-backdrop/map-backdrop';
 import { ResultReadingComponent } from '../result-reading/result-reading';
 import { CountyMapComponent } from '../../shared/map/county-map/county-map';
@@ -32,8 +33,8 @@ import { VoivodeshipCodesLinkComponent } from '../voivodeship-codes-link/voivode
 import { VoivodeshipMapDialogComponent } from '../../shared/map/voivodeship-map-dialog/voivodeship-map-dialog';
 
 function isWarsawLoaded(
-  loaded: LoadedMap,
-): loaded is Extract<LoadedMap, { target: { kind: 'warsaw' } }> {
+  loaded: LoadedDialogMap,
+): loaded is Extract<LoadedDialogMap, { target: { kind: 'warsaw' } }> {
   return loaded.target.kind === 'warsaw';
 }
 
@@ -102,7 +103,7 @@ export class PlatePage {
 
   protected readonly dialogLoaded = computed(() => {
     const loaded = this.loadedMap();
-    if (loaded === undefined || loaded.target !== this.mapTarget()) {
+    if (loaded?.target === undefined || loaded.target !== this.mapTarget()) {
       return undefined;
     }
     return loaded;
@@ -139,11 +140,16 @@ export class PlatePage {
     if (loaded === undefined || loaded.target !== this.mapTarget()) {
       return undefined;
     }
-    return countryMapView(loaded.country, this.language(), {
-      region1: loaded.target.region1,
-      filled: loaded.target.filled,
-      plateCode: this.dialogPlateCode(),
-    });
+    const target = loaded.target;
+    return countryMapView(
+      loaded.country,
+      this.language(),
+      target && {
+        region1: target.region1,
+        filled: target.filled,
+        plateCode: this.dialogPlateCode(),
+      },
+    );
   });
 
   /** Faint country map behind the tags; only once country geometry is loaded. */
@@ -174,9 +180,6 @@ export class PlatePage {
     // Not resource(): its runtime joined a shared @angular/core chunk and grew the initial bundle (D-61).
     effect((onCleanup) => {
       const target = this.mapTarget();
-      if (target === undefined) {
-        return;
-      }
       let current = true;
       onCleanup(() => {
         current = false;

@@ -31,7 +31,7 @@ h1 {
 
   // Full-width h1; map and side share one top row. Mirrored 6:5 keeps the map
   // at 541.27 px at 1200, on the 541 px label tier (D-64 Update #161).
-  .result-grid.has-map {
+  .result-grid {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
@@ -40,31 +40,17 @@ h1 {
     align-items: stretch;
   }
 
-  .result-grid.has-map > h1 {
+  .result-grid > h1 {
     grid-area: heading;
   }
 
-  .result-grid.has-map .result-main {
+  .result-grid .result-main {
     grid-area: side;
   }
 
-  .result-grid.has-map .map-card {
+  .result-grid .map-card {
     grid-area: map;
     align-self: start;
-  }
-
-  // Same 5fr column width as the mapped layout's car column (ha ≈ gmb width).
-  .result-grid:not(.has-map) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  }
-
-  // Without a map the h1 still spans the full grid; the car stays in the 5fr column.
-  .result-grid:not(.has-map) > h1 {
-    grid-column: 1 / -1;
-  }
-
-  .result-grid:not(.has-map) .result-main {
-    grid-column: 1;
   }
 
   .voivodeship-card-wrap {

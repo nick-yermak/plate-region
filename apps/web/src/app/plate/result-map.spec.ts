@@ -1,5 +1,5 @@
-import { resultMapTarget } from './result-map';
 import { county, voivodeship } from './plate.testing';
+import { loadResultMap, resultMapTarget } from './result-map';
 
 describe('resultMapTarget', () => {
   it('fills Wrocław for DW12345', () => {
@@ -75,15 +75,24 @@ describe('resultMapTarget', () => {
     });
   });
 
-  it('shows no map for 2A12345', () => {
+  it('has no target for 2A12345', () => {
     expect(resultMapTarget('2A12345')).toBeUndefined();
   });
 
-  it('shows no map for HA12345', () => {
+  it('has no target for HA12345', () => {
     expect(resultMapTarget('HA12345')).toBeUndefined();
   });
 
   it('shows no map for an empty plate', () => {
     expect(resultMapTarget('')).toBeUndefined();
+  });
+});
+
+describe('loadResultMap', () => {
+  it('loads only the map of Poland without a target', async () => {
+    const loaded = await loadResultMap(undefined);
+    expect(Object.keys(loaded).sort()).toEqual(['country', 'target']);
+    expect(loaded.target).toBeUndefined();
+    expect(loaded.country.counties).toHaveLength(380);
   });
 });

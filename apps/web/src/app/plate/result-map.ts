@@ -86,7 +86,12 @@ function candidatesMapTarget(plate: string): MapTarget | undefined {
   };
 }
 
-export async function loadResultMap(target: MapTarget): Promise<LoadedMap> {
+export async function loadResultMap(
+  target: MapTarget | undefined,
+): Promise<LoadedMap> {
+  if (target === undefined) {
+    return { target, country: await loadCountryMap() };
+  }
   const [dialog, country]: [LoadedDialogMap, CountryMap] = await Promise.all([
     loadDialogMap(target),
     loadCountryMap(),

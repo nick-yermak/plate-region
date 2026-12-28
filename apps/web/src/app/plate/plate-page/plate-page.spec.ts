@@ -23,7 +23,7 @@ import {
 } from '../../i18n/testing-langs';
 
 type DeferredLoad = {
-  readonly target: MapTarget;
+  readonly target: MapTarget | undefined;
   readonly resolve: (value: LoadedMap) => void;
 };
 
@@ -375,13 +375,58 @@ describe('PlatePage', () => {
     ).not.toBeNull();
   });
 
-  it('hides the voivodeship card, map card and map button for HA 12345', async () => {
+  it('shows a plain map of Poland and no voivodeship card or map button for HA 12345', async () => {
     const fixture = await renderPage('HA12345');
+    await vi.waitFor(() => {
+      expect(
+        fixture.nativeElement
+          .querySelector('.map-card svg[role="img"]')
+          ?.getAttribute('aria-label'),
+      ).toBe('Map of Poland');
+    });
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelectorAll('app-card')).toHaveLength(1);
+    expect(root.querySelector('.map-card h2')?.textContent?.trim()).toBe(
+      'Poland – voivodeships',
+    );
+    expect(root.querySelector('.country-map-subtitle')).toBeNull();
+    expect(root.querySelectorAll('app-card')).toHaveLength(2);
     expect(root.querySelector('app-voivodeship-card')).toBeNull();
-    expect(root.querySelector('.country-map-box')).toBeNull();
     expect(root.querySelector('.map-dialog-open')).toBeNull();
+    expect(root.querySelector('.voivodeship-button')).toBeNull();
+  });
+
+  it('drops a result map that finishes after the plate changed to one without a result', async () => {
+    const calls: DeferredLoad[] = [];
+    const fixture = await renderPage('DW 12345', [
+      { provide: RESULT_MAP_LOADER, useValue: deferredLoader(calls) },
+    ]);
+    await vi.waitFor(() => expect(calls.length).toBe(1));
+    fixture.componentRef.setInput('plate', 'HA12345');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(calls.length).toBe(2));
+    const first = calls[0];
+    const second = calls[1];
+    if (first === undefined || second === undefined) {
+      throw new Error('expected deferred loads');
+    }
+    expect(second.target).toBeUndefined();
+    second.resolve(await loadResultMap(undefined));
+    await vi.waitFor(() => {
+      expect(
+        fixture.nativeElement
+          .querySelector('svg[role="img"]')
+          ?.getAttribute('aria-label'),
+      ).toBe('Map of Poland');
+    });
+    first.resolve(await loadResultMap(first.target));
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(
+      fixture.nativeElement
+        .querySelector('svg[role="img"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Map of Poland');
   });
 
   it('shows two reading links and one map button for the ambiguous example', async () => {

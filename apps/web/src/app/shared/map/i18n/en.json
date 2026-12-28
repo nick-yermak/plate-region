@@ -7,7 +7,8 @@
       "warsaw": "Map: Warsaw. Highlighted: {{districts}}",
       "country": "Map of Poland. Highlighted: {{voivodeship}} Voivodeship",
       "countryCity": "Map of Poland. Highlighted: {{name}}, {{voivodeship}} Voivodeship",
-      "countryLand": "Map of Poland. Highlighted: {{name}} county, {{voivodeship}} Voivodeship"
+      "countryLand": "Map of Poland. Highlighted: {{name}} county, {{voivodeship}} Voivodeship",
+      "countryPlain": "Map of Poland"
     },
     "district": "{{name}}, Warsaw",
     "codes": "Codes: {{codes}}",

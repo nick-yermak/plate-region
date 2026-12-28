@@ -379,6 +379,73 @@ describe('map-view', () => {
       ).toBe(true);
     });
 
+    it('country map without a selection highlights nothing', () => {
+      const view = countryMapView(map, 'en');
+      expect(view.areas).toHaveLength(380);
+      expect(view.areas.some((area) => area.tinted || area.filled)).toBe(false);
+      expect(view.marker).toBeUndefined();
+      expect(view.voivodeshipButton).toBeUndefined();
+      expect(view.ariaLabel).toEqual({ key: 'map.aria.countryPlain' });
+    });
+
+    it('country map without a selection marks and labels the 18 capitals', () => {
+      const view = countryMapView(map, 'en');
+      expect(view.capitalMarkers).toHaveLength(18);
+      const labelsFor = (tier: 'narrow' | 'wide'): string[] =>
+        view.areas
+          .flatMap((area) => {
+            const visibility = area.label.tiers[tier];
+            if (visibility === 'full') {
+              return [area.label.text];
+            }
+            if (visibility === 'code') {
+              return [area.label.codeText];
+            }
+            return [];
+          })
+          .sort();
+      expect(labelsFor('wide')).toEqual([
+        'Białystok (BI)',
+        'Bydgoszcz (CB)',
+        'Gdańsk (GD)',
+        'Gorzów Wielkopolski (FG)',
+        'Katowice (SK)',
+        'Kielce (TK)',
+        'Kraków (KR)',
+        'Lublin (LU)',
+        'Olsztyn (NO)',
+        'Opole (OP)',
+        'Poznań (PO)',
+        'Rzeszów (RZ)',
+        'Szczecin (ZS)',
+        'Toruń (CT)',
+        'Warszawa (WA)',
+        'Wrocław (DW)',
+        'Zielona Góra (FZ)',
+        'Łódź (EL)',
+      ]);
+      expect(labelsFor('narrow')).toEqual([
+        'Białystok (BI)',
+        'Bydgoszcz (CB)',
+        'FG',
+        'FZ',
+        'Gdańsk (GD)',
+        'Katowice (SK)',
+        'Kielce (TK)',
+        'Kraków (KR)',
+        'Lublin (LU)',
+        'Olsztyn (NO)',
+        'Opole (OP)',
+        'Poznań (PO)',
+        'Rzeszów (RZ)',
+        'Szczecin (ZS)',
+        'Toruń (CT)',
+        'Warszawa (WA)',
+        'Wrocław (DW)',
+        'Łódź (EL)',
+      ]);
+    });
+
     it('country map marks capitals and keeps the selected ring only on the selection', () => {
       const withCounty = countryMapView(map, 'en', {
         region1: region1ByLetter('D'),

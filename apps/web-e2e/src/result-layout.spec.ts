@@ -584,40 +584,6 @@ test('result-card-contrast', { tag: '@desktop' }, async ({ page }) => {
 
 test('result-states-layout', { tag: '@desktop' }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/plate/HA12345');
-  await expect(page.locator('app-voivodeship-card')).toHaveCount(0);
-  await expect(page.locator('.country-map-box')).toHaveCount(0);
-  const haHeading = page.getByRole('heading', { level: 1 });
-  const haCarCard = page.locator('app-card').filter({
-    has: page.locator('app-car-illustration'),
-  });
-  const haH1 = await boxOf(haHeading);
-  const haCar = await boxOf(haCarCard);
-  // Without a map, h1 still spans the full grid; the car stays in the 5fr column.
-  expect(Math.abs(haH1.x - haCar.x)).toBeLessThanOrEqual(1);
-  expect(haH1.width).toBeGreaterThan(haCar.width + 1);
-  expect(haCar.y).toBeGreaterThan(haH1.y + haH1.height - 1);
-
-  await page.goto('/plate/2A12345');
-  await expect(page.locator('.country-map-box')).toHaveCount(0);
-  const noMapHeading = page.getByRole('heading', { level: 1 });
-  const noMapCarCard = page.locator('app-card').filter({
-    has: page.locator('app-car-illustration'),
-  });
-  const noMapH1 = await boxOf(noMapHeading);
-  const noMapCar = await boxOf(noMapCarCard);
-  expect(Math.abs(noMapH1.x - noMapCar.x)).toBeLessThanOrEqual(1);
-  expect(noMapH1.width).toBeGreaterThan(noMapCar.width + 1);
-  expect(noMapCar.y).toBeGreaterThan(noMapH1.y + noMapH1.height - 1);
-
-  await page.goto('/plate/GMB%202397T');
-  const gmbCar = await boxOf(
-    page
-      .locator('app-card')
-      .filter({ has: page.locator('app-car-illustration') }),
-  );
-  expect(Math.abs(haCar.width - gmbCar.width)).toBeLessThanOrEqual(1);
-
   await page.goto('/plate/G%2012345');
   const card = page.locator('app-voivodeship-card');
   await expect(card).toBeVisible();

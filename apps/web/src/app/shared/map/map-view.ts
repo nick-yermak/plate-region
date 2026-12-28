@@ -196,8 +196,11 @@ export function warsawMapView(
 
 function countryAriaLabel(
   language: Language,
-  selection: CountrySelection,
+  selection: CountrySelection | undefined,
 ): TranslatableMessage {
+  if (selection === undefined) {
+    return { key: 'map.aria.countryPlain' };
+  }
   const { region1, filled } = selection;
   const name = voivodeshipName(region1, language);
   if (filled === undefined) {
@@ -239,12 +242,14 @@ function voivodeshipButton(
   };
 }
 
+/** The map of Poland; without a selection nothing is tinted, ringed or clickable. */
 export function countryMapView(
   map: CountryMap,
   language: Language,
-  selection: CountrySelection,
+  selection?: CountrySelection,
 ): MapView {
-  const { region1, filled, plateCode } = selection;
+  const filled = selection?.filled;
+  const plateCode = selection?.plateCode;
   const capitalIds = map.capitals.map(countyCode);
   const capitalIndex = new Map(capitalIds.map((id, i) => [id, i]));
   const filledCode =
@@ -355,7 +360,9 @@ export function countryMapView(
       id: text,
       path: row.path,
       filled: isFilled,
-      tinted: row.region1Letter === region1.letters[0],
+      tinted:
+        selection !== undefined &&
+        row.region1Letter === selection.region1.letters[0],
       anchor: { x: row.label.x, y: row.label.y },
       label: {
         x: row.label.x,
@@ -397,7 +404,9 @@ export function countryMapView(
       ? {}
       : { marker: { x: filledPoint.x, y: filledPoint.y } }),
     capitalMarkers,
-    voivodeshipButton: voivodeshipButton(map, selection),
+    ...(selection === undefined
+      ? {}
+      : { voivodeshipButton: voivodeshipButton(map, selection) }),
     ariaLabel: countryAriaLabel(language, selection),
   };
 }
