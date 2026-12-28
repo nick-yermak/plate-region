@@ -83,7 +83,7 @@ describe('resultMapTarget', () => {
     expect(resultMapTarget('HA12345')).toBeUndefined();
   });
 
-  it('shows no map for an empty plate', () => {
+  it('has no target for an empty plate', () => {
     expect(resultMapTarget('')).toBeUndefined();
   });
 });
