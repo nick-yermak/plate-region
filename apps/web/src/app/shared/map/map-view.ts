@@ -12,11 +12,11 @@ import {
   type WarsawDistrictMap,
 } from '@plate-region/plate-data';
 
-import type { MapArea, MapView } from './map.types';
 import { labelFits, labelFontSize } from './map-labels';
 import { countyHeading } from '../county/county-heading';
 import type { Language } from '../../i18n/language.types';
 import type { TranslatableMessage } from '../../i18n/i18n.types';
+import type { CountrySelection, MapArea, MapView } from './map.types';
 import {
   COUNTRY_NARROW,
   COUNTRY_WIDE,
@@ -194,13 +194,57 @@ export function warsawMapView(
   };
 }
 
+function countryAriaLabel(
+  language: Language,
+  selection: CountrySelection,
+): TranslatableMessage {
+  const { region1, filled } = selection;
+  const name = voivodeshipName(region1, language);
+  if (filled === undefined) {
+    return {
+      key: 'map.aria.country',
+      params: { voivodeship: name },
+    };
+  }
+  if (filled.kind === 'city') {
+    return {
+      key: 'map.aria.countryCity',
+      params: { name: filled.name, voivodeship: name },
+    };
+  }
+  return {
+    key: 'map.aria.countryLand',
+    params: { name: filled.name, voivodeship: name },
+  };
+}
+
+function voivodeshipButton(
+  map: CountryMap,
+  selection: CountrySelection,
+): NonNullable<MapView['voivodeshipButton']> {
+  const voivodeship = map.voivodeships.find(
+    (row) => row.region1Letter === selection.region1.letters[0],
+  );
+  if (voivodeship === undefined) {
+    throw new Error(
+      `no voivodeship outline for ${selection.region1.letters[0]}`,
+    );
+  }
+  return {
+    path: voivodeship.path,
+    nameKey:
+      selection.filled !== undefined
+        ? 'plate.showCountyOnMap'
+        : 'plate.showVoivodeshipOnMap',
+  };
+}
+
 export function countryMapView(
   map: CountryMap,
-  region1: Region1,
-  filled: Region2 | undefined,
   language: Language,
-  plateCode?: string,
+  selection: CountrySelection,
 ): MapView {
+  const { region1, filled, plateCode } = selection;
   const capitalIds = map.capitals.map(countyCode);
   const capitalIndex = new Map(capitalIds.map((id, i) => [id, i]));
   const filledCode =
@@ -335,33 +379,8 @@ export function countryMapView(
     };
   });
 
-  const name = voivodeshipName(region1, language);
-  let ariaLabel: TranslatableMessage;
-  if (filled === undefined) {
-    ariaLabel = {
-      key: 'map.aria.country',
-      params: { voivodeship: name },
-    };
-  } else if (filled.kind === 'city') {
-    ariaLabel = {
-      key: 'map.aria.countryCity',
-      params: { name: filled.name, voivodeship: name },
-    };
-  } else {
-    ariaLabel = {
-      key: 'map.aria.countryLand',
-      params: { name: filled.name, voivodeship: name },
-    };
-  }
-
   // One path so shared edges between voivodeships are stroked once.
   const borders = map.voivodeships.map((row) => row.path).join('');
-  const voivodeship = map.voivodeships.find(
-    (row) => row.region1Letter === region1.letters[0],
-  );
-  if (voivodeship === undefined) {
-    throw new Error(`no voivodeship outline for ${region1.letters[0]}`);
-  }
 
   const capitalMarkers = map.capitals
     .filter((capital) => countyCode(capital) !== filledCode)
@@ -378,13 +397,7 @@ export function countryMapView(
       ? {}
       : { marker: { x: filledPoint.x, y: filledPoint.y } }),
     capitalMarkers,
-    voivodeshipButton: {
-      path: voivodeship.path,
-      nameKey:
-        filled !== undefined
-          ? 'plate.showCountyOnMap'
-          : 'plate.showVoivodeshipOnMap',
-    },
-    ariaLabel,
+    voivodeshipButton: voivodeshipButton(map, selection),
+    ariaLabel: countryAriaLabel(language, selection),
   };
 }

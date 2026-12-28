@@ -128,12 +128,10 @@ describe('CountyMapComponent', () => {
     if (region1 === undefined) {
       throw new Error('no region1 D');
     }
-    const countryView = countryMapView(
-      country,
+    const countryView = countryMapView(country, 'en', {
       region1,
-      region2ByName('Wrocław', 'D'),
-      'en',
-    );
+      filled: region2ByName('Wrocław', 'D'),
+    });
     await TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [
@@ -171,7 +169,10 @@ describe('CountyMapComponent', () => {
     const fixture = TestBed.createComponent(CountyMapComponent);
     fixture.componentRef.setInput(
       'view',
-      countryMapView(country, region1, region2ByName('Wrocław', 'D'), 'en'),
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Wrocław', 'D'),
+      }),
     );
     await fixture.whenStable();
     expect(
@@ -200,7 +201,10 @@ describe('CountyMapComponent', () => {
     const fixture = TestBed.createComponent(CountyMapComponent);
     fixture.componentRef.setInput(
       'view',
-      countryMapView(country, region1, region2ByName('Wrocław', 'D'), 'en'),
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Wrocław', 'D'),
+      }),
     );
     await fixture.whenStable();
     expect(
@@ -232,7 +236,10 @@ describe('CountyMapComponent', () => {
     const fixture = TestBed.createComponent(CountyMapComponent);
     fixture.componentRef.setInput(
       'view',
-      countryMapView(country, region1, region2ByName('Wrocław', 'D'), 'en'),
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Wrocław', 'D'),
+      }),
     );
     fixture.componentRef.setInput('interaction', 'none');
     await fixture.whenStable();
@@ -264,7 +271,10 @@ describe('CountyMapComponent', () => {
     const fixture = TestBed.createComponent(CountyMapComponent);
     fixture.componentRef.setInput(
       'view',
-      countryMapView(country, region1, region2ByName('Wrocław', 'D'), 'en'),
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Wrocław', 'D'),
+      }),
     );
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
@@ -334,7 +344,10 @@ describe('CountyMapComponent', () => {
     const fixture = TestBed.createComponent(CountyMapComponent);
     fixture.componentRef.setInput(
       'view',
-      countryMapView(country, region1, region2ByName('Wrocław', 'D'), 'en'),
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Wrocław', 'D'),
+      }),
     );
     fixture.componentRef.setInput(
       'interaction',
@@ -374,12 +387,10 @@ describe('CountyMapComponent', () => {
       providers: [provideRouter([])],
     }).compileComponents();
     const fixture = TestBed.createComponent(CountyMapComponent);
-    const view = countryMapView(
-      country,
+    const view = countryMapView(country, 'en', {
       region1,
-      region2ByName('Wrocław', 'D'),
-      'en',
-    );
+      filled: region2ByName('Wrocław', 'D'),
+    });
     fixture.componentRef.setInput('view', view);
     fixture.componentRef.setInput(
       'interaction',
@@ -418,7 +429,10 @@ describe('CountyMapComponent', () => {
     const fixture = TestBed.createComponent(CountyMapComponent);
     fixture.componentRef.setInput(
       'view',
-      countryMapView(country, region1, region2ByName('Wrocław', 'D'), 'en'),
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Wrocław', 'D'),
+      }),
     );
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;

@@ -139,13 +139,11 @@ export class PlatePage {
     if (loaded === undefined || loaded.target !== this.mapTarget()) {
       return undefined;
     }
-    return countryMapView(
-      loaded.country,
-      loaded.target.region1,
-      loaded.target.filled,
-      this.language(),
-      this.dialogPlateCode(),
-    );
+    return countryMapView(loaded.country, this.language(), {
+      region1: loaded.target.region1,
+      filled: loaded.target.filled,
+      plateCode: this.dialogPlateCode(),
+    });
   });
 
   /** Faint country map behind the tags; only once country geometry is loaded. */

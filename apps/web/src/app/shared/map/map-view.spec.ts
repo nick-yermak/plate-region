@@ -197,34 +197,28 @@ describe('map-view', () => {
     });
 
     it('country map tints the 30 Lower Silesian counties', () => {
-      const view = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       expect(view.areas.filter((area) => area.tinted)).toHaveLength(30);
     });
 
     it('country map fills only Wrocław', () => {
-      const view = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       expect(
         view.areas.filter((area) => area.filled).map((area) => area.id),
       ).toEqual(['DW']);
     });
 
     it('country map places seat tiers for Wrocław and the 18 capitals', () => {
-      const view = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       const labelled = view.areas
         .filter(
           (area) =>
@@ -267,7 +261,10 @@ describe('map-view', () => {
       if (filled === undefined) {
         throw new Error('no DKL');
       }
-      const view = countryMapView(map, region1ByLetter('D'), filled, 'en');
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled,
+      });
       const labelled = view.areas
         .filter(
           (area) =>
@@ -308,7 +305,10 @@ describe('map-view', () => {
       if (filled === undefined) {
         throw new Error('no DDZ');
       }
-      const view = countryMapView(map, region1ByLetter('D'), filled, 'en');
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled,
+      });
       const ddz = view.areas.find((area) => area.id === 'DDZ');
       expect(ddz?.label.tiers.narrow).not.toBe('none');
       expect(ddz?.label.tiers.wide).not.toBe('none');
@@ -316,12 +316,10 @@ describe('map-view', () => {
 
     it('country map names the county and the voivodeship in the aria label', () => {
       expect(
-        countryMapView(
-          map,
-          region1ByLetter('D'),
-          region2ByName('Wrocław', 'D'),
-          'en',
-        ).ariaLabel,
+        countryMapView(map, 'en', {
+          region1: region1ByLetter('D'),
+          filled: region2ByName('Wrocław', 'D'),
+        }).ariaLabel,
       ).toEqual({
         key: 'map.aria.countryCity',
         params: { name: 'Wrocław', voivodeship: 'Lower Silesian' },
@@ -330,7 +328,10 @@ describe('map-view', () => {
 
     it('country map names only the voivodeship without a county', () => {
       expect(
-        countryMapView(map, region1ByLetter('D'), undefined, 'en').ariaLabel,
+        countryMapView(map, 'en', {
+          region1: region1ByLetter('D'),
+          filled: undefined,
+        }).ariaLabel,
       ).toEqual({
         key: 'map.aria.country',
         params: { voivodeship: 'Lower Silesian' },
@@ -338,12 +339,10 @@ describe('map-view', () => {
     });
 
     it('country map links a county to its own voivodeship table', () => {
-      const view = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       expect(view.areas.find((area) => area.id === 'KR')?.link).toEqual({
         slug: 'malopolskie',
         fragment: 'KR',
@@ -351,12 +350,10 @@ describe('map-view', () => {
     });
 
     it('country map draws the borders without neighbours', () => {
-      const view = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       expect(view.borders).toBe(
         map.voivodeships.map((row) => row.path).join(''),
       );
@@ -366,12 +363,10 @@ describe('map-view', () => {
     });
 
     it('country map uses seat labels with no wide-only capitals', () => {
-      const view = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const view = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       const dw = view.areas.find((area) => area.id === 'DW');
       expect(dw?.label.text).toBe('Wrocław (DW)');
       expect(dw?.label.codeText).toBe('DW');
@@ -385,26 +380,25 @@ describe('map-view', () => {
     });
 
     it('country map marks capitals and keeps the selected ring only on the selection', () => {
-      const withCounty = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('Wrocław', 'D'),
-        'en',
-      );
+      const withCounty = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('Wrocław', 'D'),
+      });
       expect(withCounty.marker).toEqual({ x: 295, y: 590 });
       expect(withCounty.capitalMarkers?.length).toBe(17);
       expect(
         withCounty.capitalMarkers?.some((m) => m.x === 295 && m.y === 590),
       ).toBe(false);
-      const land = countryMapView(
-        map,
-        region1ByLetter('D'),
-        region2ByName('kłodzki', 'D'),
-        'en',
-      );
+      const land = countryMapView(map, 'en', {
+        region1: region1ByLetter('D'),
+        filled: region2ByName('kłodzki', 'D'),
+      });
       expect(land.capitalMarkers?.length).toBe(18);
       expect(
-        countryMapView(map, region1ByLetter('D'), undefined, 'en').marker,
+        countryMapView(map, 'en', {
+          region1: region1ByLetter('D'),
+          filled: undefined,
+        }).marker,
       ).toBeUndefined();
     });
   });
