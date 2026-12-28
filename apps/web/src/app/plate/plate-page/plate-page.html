@@ -14,9 +14,17 @@
         </div>
       </app-card>
     </div>
+    <app-card class="map-card">
+      <h2>{{ 'map.countryTitle' | transloco }}</h2>
+      <div class="country-map-box">
+        @if (countryView(); as country) {
+          <app-county-map [view]="country" interaction="none" />
+        }
+      </div>
+    </app-card>
   </div>
 } @else {
-  <div class="result-grid" [class.has-map]="!!mapTarget()">
+  <div class="result-grid">
     <h1>{{ page.heading.key | transloco: page.heading.params }}</h1>
     @if (mapTarget()) {
       <app-card class="map-card">

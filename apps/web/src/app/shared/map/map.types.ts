@@ -1,4 +1,4 @@
-import type { MapViewBox } from '@plate-region/plate-data';
+import type { MapViewBox, Region1, Region2 } from '@plate-region/plate-data';
 
 import type { TranslatableMessage } from '../../i18n/i18n.types';
 
@@ -57,6 +57,14 @@ export interface MapArea {
   readonly heading: TranslatableMessage;
   readonly codes: readonly [string, ...string[]];
   readonly link: MapLink;
+}
+
+/** The result highlighted on the map of Poland. */
+export interface CountrySelection {
+  readonly region1: Region1;
+  readonly filled: Region2 | undefined;
+  /** The result's code for the filled county's label; its first code when omitted. */
+  readonly plateCode?: string;
 }
 
 export interface MapView {

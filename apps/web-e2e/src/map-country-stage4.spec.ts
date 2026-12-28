@@ -172,6 +172,13 @@ async function expectLabelsClear(
       new RegExp(`^.+ \\(${code}\\)$`).test(selectedText),
   ).toBe(true);
 
+  await expectMapLabelsClear(map, minFullLabels);
+}
+
+async function expectMapLabelsClear(
+  map: Locator,
+  minFullLabels: number,
+): Promise<void> {
   const report = await map.evaluate((root) => {
     const img = root.querySelector('svg[role="img"]');
     if (img === null) {
@@ -288,5 +295,19 @@ test(
       await expectLabelsClear(page, plate, 8);
     }
     expect(ONE_PER_VOIVODESHIP).toHaveLength(16);
+  },
+);
+
+test(
+  'map-country-plain-labels-apart',
+  { tag: ['@desktop', '@mobile'] },
+  async ({ page }, testInfo) => {
+    await page.goto('/plate/HA12345');
+    const map = await countryMap(page);
+    await expect(map.locator('text.seat-label:visible')).toHaveCount(18);
+    await expectMapLabelsClear(
+      map,
+      testInfo.project.name === 'mobile' ? 8 : 10,
+    );
   },
 );

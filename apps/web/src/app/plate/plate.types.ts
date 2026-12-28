@@ -4,7 +4,11 @@ import type { CandidatesResult, PlateType } from '@plate-region/plate-domain';
 import type { TranslatableMessage } from '../i18n/i18n.types';
 import type { LoadedDialogMap } from '../shared/map/dialog-map.types';
 
-export type LoadedMap = LoadedDialogMap & { readonly country: CountryMap };
+/** Without a target (a message state) only the map of Poland is loaded. */
+export type LoadedMap = { readonly country: CountryMap } & (
+  | LoadedDialogMap
+  | { readonly target: undefined }
+);
 
 export interface VoivodeshipLink {
   readonly slug: string;

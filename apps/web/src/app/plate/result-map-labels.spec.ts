@@ -51,7 +51,11 @@ describe('result map labels use resultPlateCode', () => {
       throw new Error('expected voivodeship target');
     }
     const countryFilled = filledArea(
-      countryMapView(country, target.region1, target.filled, 'en', code),
+      countryMapView(country, 'en', {
+        region1: target.region1,
+        filled: target.filled,
+        plateCode: code,
+      }),
     );
     expect(countryFilled.label.codeText).toBe('VX');
     expect(countryFilled.label.text).toBe('Wrocław (VX)');
@@ -83,7 +87,11 @@ describe('result map labels use resultPlateCode', () => {
     }
     const masovia = await loadW();
     const countryFilled = filledArea(
-      countryMapView(country, target.region1, target.filled, 'en', code),
+      countryMapView(country, 'en', {
+        region1: target.region1,
+        filled: target.filled,
+        plateCode: code,
+      }),
     );
     expect(countryFilled.label.codeText).toBe('WY');
     expect(countryFilled.label.text).toBe('Warszawa (WY)');
@@ -109,7 +117,11 @@ describe('result map labels use resultPlateCode', () => {
       throw new Error('expected Warsaw target');
     }
     const countryFilled = filledArea(
-      countryMapView(country, target.region1, target.filled, 'en', code),
+      countryMapView(country, 'en', {
+        region1: target.region1,
+        filled: target.filled,
+        plateCode: code,
+      }),
     );
     expect(countryFilled.label.codeText).toBe('WE');
     expect(countryFilled.label.text).toBe('Warszawa (WE)');
@@ -129,7 +141,11 @@ describe('result map labels use resultPlateCode', () => {
     expect(dialogFilled.label.codeText).toBe('AE');
     expect(dialogFilled.label.text).toBe('Mokotów (AE)');
     const countryFilled = filledArea(
-      countryMapView(country, target.region1, target.filled, 'en', code),
+      countryMapView(country, 'en', {
+        region1: target.region1,
+        filled: target.filled,
+        plateCode: code,
+      }),
     );
     expect(countryFilled.label.codeText).toBe('AE');
     expect(countryFilled.label.text).toBe('Warszawa (AE)');
@@ -158,7 +174,11 @@ describe('result map labels use resultPlateCode', () => {
     }
     expect(target.filled?.name).toBe('Wrocław');
     const countryFilled = filledArea(
-      countryMapView(country, target.region1, target.filled, 'en', code),
+      countryMapView(country, 'en', {
+        region1: target.region1,
+        filled: target.filled,
+        plateCode: code,
+      }),
     );
     expect(countryFilled.label.codeText).toBe('VX');
     expect(countryFilled.label.text).toBe('Wrocław (VX)');
