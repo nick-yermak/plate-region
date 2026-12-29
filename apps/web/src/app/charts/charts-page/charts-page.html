@@ -1,0 +1,63 @@
+<nz-flex nzVertical nzGap="middle">
+  <h1>{{ 'charts.title' | transloco }}</h1>
+  <p>{{ 'charts.summary' | transloco: view().totals }}</p>
+  <div class="charts">
+    <app-card>
+      <h2>{{ 'charts.codes.title' | transloco }}</h2>
+      <div class="chart">
+        @defer (on immediate) {
+          <app-bar-chart
+            [bars]="view().codeBars"
+            [seriesNames]="['charts.codes.series' | transloco]"
+            [label]="'charts.codes.label' | transloco"
+          />
+        } @error {
+          <p>{{ 'charts.loadFailed' | transloco }}</p>
+        }
+      </div>
+    </app-card>
+    <app-card>
+      <h2>{{ 'charts.share.title' | transloco }}</h2>
+      <div class="chart">
+        @defer (on immediate) {
+          <app-bar-chart
+            [bars]="view().shareBars"
+            [seriesNames]="[
+              'charts.share.two' | transloco,
+              'charts.share.three' | transloco,
+            ]"
+            [label]="'charts.share.label' | transloco"
+          />
+        } @error {
+          <p>{{ 'charts.loadFailed' | transloco }}</p>
+        }
+      </div>
+    </app-card>
+  </div>
+  <h2>{{ 'charts.table.title' | transloco }}</h2>
+  <nz-table
+    nzSize="small"
+    [nzTemplateMode]="true"
+    [nzShowPagination]="false"
+    [nzFrontPagination]="false"
+  >
+    <thead>
+      <tr>
+        <th>{{ 'charts.table.voivodeship' | transloco }}</th>
+        <th nzAlign="right">{{ 'charts.table.codes' | transloco }}</th>
+        <th nzAlign="right">{{ 'charts.table.two' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of view().rows; track row.name) {
+        <tr>
+          <td>{{ row.name }}</td>
+          <td nzAlign="right">{{ row.codes }}</td>
+          <td nzAlign="right">
+            {{ row.twoCharacter }} ({{ row.twoCharacterShare }})
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-flex>

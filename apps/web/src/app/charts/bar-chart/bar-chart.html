@@ -1,0 +1,15 @@
+@if (seriesNames().length > 1) {
+  <ul>
+    @for (name of seriesNames(); track name; let index = $index) {
+      <li>
+        <span
+          class="swatch"
+          aria-hidden="true"
+          [style.background]="seriesColors[index]"
+        ></span>
+        {{ name }}
+      </li>
+    }
+  </ul>
+}
+<div #plot class="plot" role="img" [attr.aria-label]="label()"></div>

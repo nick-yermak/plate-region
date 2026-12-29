@@ -1,5 +1,24 @@
 {
   "charts": {
-    "title": "Wykresy"
+    "title": "Wykresy",
+    "summary": "W Polsce jest {{codes}} kodów powiatów: {{two}} dwuznakowych i {{three}} trzyznakowych.",
+    "loadFailed": "Nie udało się wczytać wykresu. Te same dane są w tabeli poniżej.",
+    "codes": {
+      "title": "Kody powiatów w województwach",
+      "series": "Kody",
+      "label": "Wykres słupkowy: liczba kodów powiatów w województwach. Te same dane są w tabeli poniżej."
+    },
+    "share": {
+      "title": "Udział kodów dwuznakowych",
+      "two": "Dwa znaki",
+      "three": "Trzy znaki",
+      "label": "Wykres słupkowy: udział kodów dwuznakowych i trzyznakowych w województwach. Te same dane są w tabeli poniżej."
+    },
+    "table": {
+      "title": "Kody w liczbach",
+      "voivodeship": "Województwo",
+      "codes": "Kody",
+      "two": "Dwa znaki"
+    }
   }
 }

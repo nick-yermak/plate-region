@@ -22,7 +22,7 @@ Architecture and workflow decisions with their reasons: `docs/decisions.md`. Rea
 - Nx monorepo
 - Angular: standalone components, zoneless change detection, signals, Signal Forms, `resource`/`httpResource`, new control flow
 - NG-ZORRO (ng-zorro-antd) with Less, responsive mobile-first, light/dark theme
-- Charts: library per D-29
+- Charts: Apache ECharts (D-29)
 - Prerender + hydration, PWA (service worker, offline, install)
 - i18n: Polish and English
 - Photo recognition: Tesseract.js in a Web Worker, cloud vision model fallback via a serverless function
