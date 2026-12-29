@@ -847,3 +847,13 @@ The result page groups its content into cards (D-54 Update #161). `CardComponent
 - **Why:** the reader looks for a county or a code; one table and one tab bar serve both pages.
 - **Rejected:** sorting by variant count, planned in D-43 and ui-spec (a count depends only on the code length, so the 394 rows have 12 distinct totals and 348 rows share three; the comparison belongs to the charts, #96); pagination (it hides rows from the browser's find-in-page); substring matching (short codes would match inside names); a search field on the voivodeship pages (at most a few dozen rows).
 - **Update (#191):** supersedes the `nzLinkExact="false"` of **State**. `/registry` is now a prefix of every tab URL, so that mode would select "All" everywhere. The tab bar no longer uses `nzLinkRouter`: the selected index is computed from the page's slug, the same input that sets `aria-current`, and `nzCanDeactivate` always returns false, so only the URL selects a tab. Measured: initial bundle 609.54 to 609.59 kB raw. Rejected: the exact mode on the voivodeship pages (any query parameter leaves no match, and NG-ZORRO then hides the whole tab bar); `nzSelectedIndex` alone (a ctrl-click selects the tab of a page opened elsewhere).
+
+### D-69 About page sources — Accepted
+
+The about page (#97) names every data source of the app. The acts behind the codes and their legal-state date come from `registry.provenance` (D-26), and `actLink` turns an act such as "Dz.U. 2024 poz. 1709" into its ISAP address, so a new amendment in the registry appears on the page without an edit. The acts on service and military plates and the county-seat list are constants of the feature.
+
+- **Texts.** The map attribution is the text of D-63, held by a unit test in both languages. The plate guide follows `docs/pl-plate-rules.md` (R-07, R-15, R-19, R-21, R-24, R-26, R-29, R-32, R-33, R-36, R-50, R-52 to R-60), and a unit test parses its examples. The page says that the lookup runs in the browser, not that the plate never leaves the device: the plate is part of the result URL.
+- **Warsaw districts.** The page credits the unofficial sources of D-57. That entry rejected a caption on the result page; a list of sources is a different place and names them.
+- **Links.** ISAP pages show the status of an act and its amendments. The font licences are the `OFL.txt` files the app already ships.
+- **Why:** one source of truth for the acts; a reader can check every kind of data the app shows.
+- **Rejected:** act links written in the dictionaries (they would drift from the registry); links to the PDFs (no amendment status); package versions in the technology text (they go stale).
