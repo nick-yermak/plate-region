@@ -60,9 +60,9 @@ Living specification of `apps/web` screens and behaviour. UI issues of Epic 2 re
 
 ### Charts — `/charts`
 
-- Number of powiat codes per voivodeship.
-- Share of two-character and three-character codes.
-- Chart data comes from pure functions in `plate-domain` (D-29); choosing the library closes D-29.
+- Two bar charts with one bar per voivodeship: the number of county codes, and the share of two-character and three-character codes. Each is sorted by its own value.
+- A tooltip shows the counts. The table below has the same data; it stays when a chart fails to load.
+- The charts are side by side from 992 px and stacked below. Chart data comes from pure functions in `plate-domain` (D-29).
 
 ### About — `/about`
 
