@@ -157,7 +157,7 @@ test('charts-theme', { tag: '@desktop' }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/charts');
   const shareChart = chartByName(page, SHARE_CHART_EN);
-  await expect(shareChart).toBeVisible();
+  await expect(text(shareChart, 'Silesian')).toBeVisible();
   const lightFills = await distinctPathFills(shareChart);
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();

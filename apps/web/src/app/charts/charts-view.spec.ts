@@ -11,24 +11,24 @@ describe('chartsView', () => {
 
   it('sorts Polish code bars by total descending', () => {
     expect(
-      chartsView('pl').codeBars.map((bar) => [bar.name, bar.label]),
+      chartsView('pl').codeBars.map((bar) => [bar.name, bar.counts, bar.label]),
     ).toEqual([
-      ['mazowieckie', '124'],
-      ['śląskie', '86'],
-      ['wielkopolskie', '80'],
-      ['dolnośląskie', '64'],
-      ['podkarpackie', '54'],
-      ['małopolskie', '50'],
-      ['pomorskie', '46'],
-      ['kujawsko-pomorskie', '26'],
-      ['lubelskie', '25'],
-      ['łódzkie', '25'],
-      ['warmińsko-mazurskie', '25'],
-      ['zachodniopomorskie', '22'],
-      ['podlaskie', '18'],
-      ['świętokrzyskie', '17'],
-      ['lubuskie', '14'],
-      ['opolskie', '13'],
+      ['mazowieckie', [124], '124'],
+      ['śląskie', [86], '86'],
+      ['wielkopolskie', [80], '80'],
+      ['dolnośląskie', [64], '64'],
+      ['podkarpackie', [54], '54'],
+      ['małopolskie', [50], '50'],
+      ['pomorskie', [46], '46'],
+      ['kujawsko-pomorskie', [26], '26'],
+      ['lubelskie', [25], '25'],
+      ['łódzkie', [25], '25'],
+      ['warmińsko-mazurskie', [25], '25'],
+      ['zachodniopomorskie', [22], '22'],
+      ['podlaskie', [18], '18'],
+      ['świętokrzyskie', [17], '17'],
+      ['lubuskie', [14], '14'],
+      ['opolskie', [13], '13'],
     ]);
   });
 

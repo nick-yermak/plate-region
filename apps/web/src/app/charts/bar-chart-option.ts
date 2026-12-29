@@ -66,7 +66,7 @@ export function barChartOption(
       barWidth: '60%',
       emphasis: { disabled: true },
       itemStyle: {
-        color: index === 0 ? SERIES_COLORS[0] : SERIES_COLORS[1],
+        color: SERIES_COLORS[index],
         borderColor: 'var(--pr-surface)',
         borderWidth: 1,
       },
@@ -81,7 +81,7 @@ export function barChartOption(
         valueFormatter: (_, dataIndex) => String(bars[dataIndex].counts[index]),
       },
       data: bars.map((bar) => {
-        const count = bar.counts[index] ?? 0;
+        const count = bar.counts[index];
         if (!severalSeries) {
           return count;
         }

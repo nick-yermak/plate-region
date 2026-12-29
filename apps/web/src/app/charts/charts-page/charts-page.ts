@@ -1,4 +1,5 @@
 import { TranslocoPipe } from '@jsverse/transloco';
+import { NzFlexDirective } from 'ng-zorro-antd/flex';
 import { Component, computed, inject } from '@angular/core';
 import {
   NzCellAlignDirective,
@@ -19,6 +20,7 @@ import { LanguageService } from '../../language/language.service';
   imports: [
     BarChart,
     CardComponent,
+    NzFlexDirective,
     NzCellAlignDirective,
     NzTableCellDirective,
     NzTableComponent,
