@@ -1,4 +1,5 @@
 export { candidatesFor } from './lib/pl/candidates';
+export { codeCountsByRegion1 } from './lib/pl/code-counts';
 export {
   examplePlateForCode,
   examplePlateForRegion1,
@@ -13,6 +14,7 @@ export { stableExamplePlateForCode } from './lib/pl/stable-example-plate';
 export { voivodeshipSlug } from './lib/pl/voivodeship-slug';
 export { warsawDistrictsForCode } from './lib/pl/warsaw-districts';
 export type { Candidate, CandidatesResult } from './lib/pl/candidates';
+export type { Region1CodeCounts } from './lib/pl/code-counts';
 export type { RandomSource } from './lib/pl/example-plate';
 export type { NormalisedPlateInput } from './lib/pl/normalise-plate-input';
 export type { ParseResult } from './lib/pl/parse-plate';

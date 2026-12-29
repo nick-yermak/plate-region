@@ -4,6 +4,7 @@ describe('plate-domain public API', () => {
   it('exports only the intended runtime symbols', () => {
     expect(Object.keys(api).sort()).toEqual([
       'candidatesFor',
+      'codeCountsByRegion1',
       'examplePlateForCode',
       'examplePlateForRegion1',
       'normalisePlateInput',
