@@ -1,5 +1,24 @@
 {
   "charts": {
-    "title": "Charts"
+    "title": "Charts",
+    "summary": "Poland has {{codes}} county codes: {{two}} with two characters and {{three}} with three.",
+    "loadFailed": "The chart did not load. The table below has the same data.",
+    "codes": {
+      "title": "County codes by voivodeship",
+      "series": "Codes",
+      "label": "Bar chart: number of county codes by voivodeship. The table below has the same data."
+    },
+    "share": {
+      "title": "Share of two-character codes",
+      "two": "Two characters",
+      "three": "Three characters",
+      "label": "Bar chart: share of two-character and three-character codes by voivodeship. The table below has the same data."
+    },
+    "table": {
+      "title": "Codes in numbers",
+      "voivodeship": "Voivodeship",
+      "codes": "Codes",
+      "two": "Two characters"
+    }
   }
 }
