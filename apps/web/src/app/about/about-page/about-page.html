@@ -1,0 +1,93 @@
+<nz-flex nzVertical nzGap="middle">
+  <h1>{{ 'about.title' | transloco }}</h1>
+  <div class="columns">
+    <nz-flex nzVertical nzGap="middle">
+      <app-card>
+        <h2>{{ 'about.project.title' | transloco }}</h2>
+        <p>{{ 'about.project.summary' | transloco }}</p>
+        <p>{{ 'about.project.unofficial' | transloco }}</p>
+      </app-card>
+      <app-card>
+        <h2>{{ 'about.read.title' | transloco }}</h2>
+        <app-plate [plate]="examplePlate" />
+        <ol>
+          <li>{{ 'about.read.voivodeship' | transloco }}</li>
+          <li>{{ 'about.read.county' | transloco }}</li>
+          <li>{{ 'about.read.vehicle' | transloco }}</li>
+        </ol>
+        <p>{{ 'about.read.secondLetter' | transloco }}</p>
+        <h3>{{ 'about.read.others' | transloco }}</h3>
+        <ul>
+          <li>{{ 'about.read.electric' | transloco }}</li>
+          <li>{{ 'about.read.vintage' | transloco }}</li>
+          <li>{{ 'about.read.individual' | transloco }}</li>
+          <li>{{ 'about.read.temporary' | transloco }}</li>
+          <li>{{ 'about.read.reduced' | transloco }}</li>
+          <li>{{ 'about.read.diplomatic' | transloco }}</li>
+          <li>{{ 'about.read.service' | transloco }}</li>
+        </ul>
+      </app-card>
+    </nz-flex>
+    <nz-flex nzVertical nzGap="middle">
+      <app-card>
+        <h2>{{ 'about.sources.title' | transloco }}</h2>
+        <h3>{{ 'about.sources.codes' | transloco }}</h3>
+        <p>{{ 'about.sources.codesText' | transloco: legalState }}</p>
+        <ul>
+          @for (link of registryActs; track link.act) {
+            <li>
+              <a lang="pl" [href]="link.url">{{ link.act }}</a>
+            </li>
+          }
+        </ul>
+        <h3>{{ 'about.sources.service' | transloco }}</h3>
+        <ul>
+          @for (link of serviceActs; track link.act) {
+            <li>
+              <a lang="pl" [href]="link.url">{{ link.act }}</a>
+            </li>
+          }
+        </ul>
+        <h3>{{ 'about.sources.maps' | transloco }}</h3>
+        <p>{{ 'about.sources.mapsText' | transloco }}</p>
+        <h3>{{ 'about.sources.seats' | transloco }}</h3>
+        <ul>
+          <li>
+            <a lang="pl" [href]="seatsLink.url">{{ seatsLink.act }}</a>
+          </li>
+        </ul>
+        <h3>{{ 'about.sources.districts' | transloco }}</h3>
+        <p>{{ 'about.sources.districtsText' | transloco }}</p>
+        <ul>
+          @for (source of districtSources; track source.url) {
+            <li>
+              <a [href]="source.url">{{ source.host }}</a>
+            </li>
+          }
+        </ul>
+      </app-card>
+      <app-card>
+        <h2>{{ 'about.fonts.title' | transloco }}</h2>
+        <ul>
+          <li>
+            {{ 'about.fonts.plate' | transloco }}
+            <a href="/fonts/dinish/OFL.txt">SIL Open Font License 1.1</a>
+          </li>
+          <li>
+            {{ 'about.fonts.text' | transloco }}
+            <a href="/fonts/inter/OFL.txt">SIL Open Font License 1.1</a>
+          </li>
+        </ul>
+      </app-card>
+      <app-card>
+        <h2>{{ 'about.stack.title' | transloco }}</h2>
+        <p>{{ 'about.stack.text' | transloco }}</p>
+        <p>
+          <a [href]="repositoryUrl">{{
+            'about.stack.repository' | transloco
+          }}</a>
+        </p>
+      </app-card>
+    </nz-flex>
+  </div>
+</nz-flex>

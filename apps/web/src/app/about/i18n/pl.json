@@ -1,5 +1,46 @@
 {
   "about": {
-    "title": "O aplikacji"
+    "title": "O aplikacji",
+    "project": {
+      "title": "O projekcie",
+      "summary": "Tablicomat odczytuje polską tablicę rejestracyjną i pokazuje województwo oraz powiat, do którego należy jej kod. Wyszukiwanie działa w przeglądarce.",
+      "unofficial": "To prywatny projekt edukacyjny, a nie serwis urzędowy."
+    },
+    "read": {
+      "title": "Jak czytać tablicę",
+      "voivodeship": "Pierwsza litera to województwo: K to małopolskie.",
+      "county": "Następna litera lub dwie to powiat: KR to Kraków, KWA to powiat wadowicki.",
+      "vehicle": "Reszta oznacza pojazd. Na zwyczajnych tablicach nie ma w niej liter B, D, I, O ani Z.",
+      "secondLetter": "Niektóre województwa mają też drugą literę: tablice z małopolskiego zaczynają się od K lub J.",
+      "others": "Inne tablice",
+      "electric": "Pojazdy elektryczne i wodorowe: czarne znaki na zielonym tle, kod czyta się tak samo.",
+      "vintage": "Zabytkowe: czarne znaki na żółtym tle, kod czyta się tak samo.",
+      "individual": "Indywidualne: litera i cyfra oznaczają województwo, dalej jest tekst wybrany przez właściciela. Bez powiatu.",
+      "temporary": "Tymczasowe: czerwone znaki, litera i cyfra oznaczają województwo. Bez powiatu.",
+      "reduced": "Zmniejszone (zwyczajne, zabytkowe lub tymczasowe): jedna litera oznacza województwo. Bez powiatu.",
+      "diplomatic": "Dyplomatyczne: białe znaki na niebieskim tle, jedna litera oznacza województwo, dalej jest sześć cyfr. Bez powiatu.",
+      "service": "Służbowe i wojskowe: służbowe zaczynają się od H, wojskowe od U. Bez regionu."
+    },
+    "sources": {
+      "title": "Źródła",
+      "codes": "Kody i formaty tablic",
+      "codesText": "Rozporządzenie Ministra Infrastruktury w sprawie rejestracji i oznaczania pojazdów oraz wymagań dla tablic rejestracyjnych, ze zmianami tabeli kodów. Stan prawny na {{date}}.",
+      "service": "Tablice służbowe i wojskowe",
+      "maps": "Mapy",
+      "mapsText": "Granice administracyjne i morskie wody wewnętrzne: Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii, stan na 2026-11-03 (granice) i 2026-05-07 (morskie wody wewnętrzne).",
+      "seats": "Siedziby powiatów",
+      "districts": "Dzielnice Warszawy",
+      "districtsText": "Nie znaleziono urzędowego wykazu kodów według dzielnic, dlatego te dane pochodzą ze źródeł nieurzędowych i mogą być nieaktualne."
+    },
+    "fonts": {
+      "title": "Czcionki",
+      "plate": "Tablice: DINish Condensed 4.007,",
+      "text": "Tekst: Inter 4.1,"
+    },
+    "stack": {
+      "title": "Technologie",
+      "text": "Angular, NG-ZORRO, Transloco i Apache ECharts w monorepo Nx, testy w Vitest i Playwright, hosting na Vercel.",
+      "repository": "Kod źródłowy na GitHubie"
+    }
   }
 }
