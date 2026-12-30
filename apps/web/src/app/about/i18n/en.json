@@ -1,5 +1,46 @@
 {
   "about": {
-    "title": "About"
+    "title": "About",
+    "project": {
+      "title": "The project",
+      "summary": "Tablicomat reads a Polish licence plate and shows the voivodeship and the county its code belongs to. The lookup runs in your browser.",
+      "unofficial": "It is a personal learning project, not an official service."
+    },
+    "read": {
+      "title": "How to read a plate",
+      "voivodeship": "The first letter is the voivodeship: K is Lesser Poland.",
+      "county": "The next one or two letters are the county: KR is Kraków, KWA is Wadowice County.",
+      "vehicle": "The rest identifies the vehicle. On ordinary plates it never has the letters B, D, I, O or Z.",
+      "secondLetter": "Some voivodeships also have a second letter: Lesser Poland plates start with K or J.",
+      "others": "Other plates",
+      "electric": "Electric and hydrogen vehicles: black on green, read the same way.",
+      "vintage": "Vintage: black on yellow, read the same way.",
+      "individual": "Individual: a letter and a digit for the voivodeship, then text chosen by the owner. No county.",
+      "temporary": "Temporary: red characters, a letter and a digit for the voivodeship. No county.",
+      "reduced": "Reduced size (ordinary, vintage or temporary): one letter for the voivodeship. No county.",
+      "diplomatic": "Diplomatic: white on blue, one letter for the voivodeship and six digits. No county.",
+      "service": "Service and military: service plates start with H, military plates with U. No region."
+    },
+    "sources": {
+      "title": "Sources",
+      "codes": "Codes and plate formats",
+      "codesText": "Regulation of the Minister of Infrastructure on vehicle registration and plates, with the amendments to its table of codes. Legal state as of {{date}}.",
+      "service": "Service and military plates",
+      "maps": "Maps",
+      "mapsText": "Administrative boundaries and internal sea waters: Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii, as of 2026-11-03 (boundaries) and 2026-05-07 (internal sea waters).",
+      "seats": "County seats",
+      "districts": "Warsaw districts",
+      "districtsText": "No official list of codes by district was found, so these come from unofficial sources and may be out of date."
+    },
+    "fonts": {
+      "title": "Fonts",
+      "plate": "Plates: DINish Condensed 4.007,",
+      "text": "Text: Inter 4.1,"
+    },
+    "stack": {
+      "title": "Technology",
+      "text": "Angular, NG-ZORRO, Transloco and Apache ECharts in an Nx monorepo, tested with Vitest and Playwright, hosted on Vercel.",
+      "repository": "Source code on GitHub"
+    }
   }
 }

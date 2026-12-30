@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+h2 {
+  margin-block-end: var(--pr-padding-md);
+}
+
+// Closer to its own block than to the one above.
+h3 {
+  margin-block-end: var(--pr-padding-xs);
+}
+
+p + p,
+p + ul,
+p + ol,
+p + h3,
+ol + p,
+ul + h3,
+app-plate + ol {
+  margin-block-start: var(--pr-padding-md);
+}
+
+ul,
+ol {
+  padding-inline-start: var(--pr-padding-lg);
+}
+
+app-plate {
+  // 240 px plate width = 520/114 em → 240 × 114 / 520.
+  font-size: 52.62px;
+}
+
+.cards {
+  display: grid;
+  gap: var(--pr-padding-md);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width >= 992px) {
+  .cards {
+    grid-template:
+      'project sources' auto
+      // Takes the height that the sources need beyond the project card.
+      'read sources' 1fr
+      'stack fonts' auto
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .project {
+    grid-area: project;
+  }
+
+  .read {
+    grid-area: read;
+  }
+
+  .sources {
+    grid-area: sources;
+  }
+
+  .stack {
+    grid-area: stack;
+  }
+
+  .fonts {
+    grid-area: fonts;
+  }
+}

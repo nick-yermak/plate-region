@@ -66,9 +66,10 @@ Living specification of `apps/web` screens and behaviour. UI issues of Epic 2 re
 
 ### About — `/about`
 
-- About the project and its sources: the act and related regulations, and the attribution required by the map data licence.
-- How to read a Polish plate.
-- Tech stack.
+- Five cards: the project, how to read a plate, sources, technology and fonts. From 992 px they form two columns of equal height: the project, the guide and technology on the left, sources and fonts on the right; below 992 px they are one column in this order (D-69).
+- The plate guide explains one ordinary plate, `KR 12345`, and lists the other kinds of plates; its rules come from `docs/pl-plate-rules.md`.
+- Sources: the act and its amendments from the registry provenance with the legal-state date, the acts on service and military plates, the map attribution of D-63, the county-seat list (D-65) and the unofficial sources of Warsaw districts (D-57).
+- Fonts link to the licence files shipped with the app.
 
 ## Components
 
