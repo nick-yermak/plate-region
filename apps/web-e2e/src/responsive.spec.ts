@@ -145,6 +145,11 @@ test('responsive-result-label-inset', { tag: '@mobile' }, async ({ page }) => {
   });
   await expect(label).toBeVisible();
   const mapBox = await boxOf(page.locator('.country-map-box'));
-  const labelBox = await boxOf(label);
-  expect(labelBox.x).toBeGreaterThanOrEqual(mapBox.x + 3);
+  // boundingBox() adds the halo stroke of SVG text; the client rect does not.
+  const labelLeft = await label.evaluate(
+    (el) => el.getBoundingClientRect().left,
+  );
+  // Text width depends on glyph rounding: the inset is 5.4 or 7.5 px, and
+  // was 1.4 or 3.5 px without the 4 px margin (D-64 Update #99).
+  expect(labelLeft - mapBox.x).toBeGreaterThanOrEqual(4.5);
 });
