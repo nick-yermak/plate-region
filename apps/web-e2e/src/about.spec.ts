@@ -4,15 +4,15 @@ const HEADINGS_EN = [
   'The project',
   'How to read a plate',
   'Sources',
-  'Fonts',
   'Technology',
+  'Fonts',
 ];
 const HEADINGS_PL = [
   'O projekcie',
   'Jak czytać tablicę',
   'Źródła',
-  'Czcionki',
   'Technologie',
+  'Czcionki',
 ];
 
 function pageOverflow(page: Page): Promise<number> {
@@ -68,6 +68,31 @@ test('about-mobile-layout', { tag: '@mobile' }, async ({ page }) => {
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(HEADINGS_PL);
   expect(await cardLeftEdges(page)).toEqual([16, 16, 16, 16, 16]);
   expect(await pageOverflow(page)).toBe(0);
+});
+
+test('about-desktop-layout', { tag: '@desktop' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/about');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 2 })).toHaveText(HEADINGS_EN);
+
+  const boxes = await main.locator('app-card').evaluateAll((cards) =>
+    cards.map((card) => {
+      const box = card.getBoundingClientRect();
+      return {
+        left: Math.round(box.left),
+        top: Math.round(box.top),
+        bottom: Math.round(box.bottom),
+      };
+    }),
+  );
+  const [project, read, sources, stack, fonts] = boxes;
+  expect([project.left, read.left, stack.left]).toEqual([50, 50, 50]);
+  expect([sources.left, fonts.left]).toEqual([728, 728]);
+  expect(sources.top).toBe(project.top);
+  expect(sources.bottom).toBe(read.bottom);
+  expect(fonts.top).toBe(stack.top);
+  expect(fonts.bottom).toBe(stack.bottom);
 });
 
 test('about-i18n-switch', { tag: '@desktop' }, async ({ page }) => {
