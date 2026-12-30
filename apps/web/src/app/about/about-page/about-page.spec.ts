@@ -55,9 +55,9 @@ describe('AboutPage', () => {
         'cuk.pl',
         'https://cuk.pl/porady/co-to-za-rejestracja-skroty-oznaczenia-i-rodzaje-tablic-rejestracyjnych',
       ],
+      ['Source code on GitHub', 'https://github.com/nick-yermak/plate-region'],
       ['SIL Open Font License 1.1', '/fonts/dinish/OFL.txt'],
       ['SIL Open Font License 1.1', '/fonts/inter/OFL.txt'],
-      ['Source code on GitHub', 'https://github.com/nick-yermak/plate-region'],
     ]);
   });
 
