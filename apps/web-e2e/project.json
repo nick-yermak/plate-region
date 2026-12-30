@@ -11,6 +11,20 @@
       "options": {
         "command": "tsc --noEmit -p tsconfig.json"
       }
+    },
+    "visual": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["web"], "target": "build" }],
+      "options": { "command": "apps/web-e2e/visual/run.sh" }
+    },
+    "visual-update": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["web"], "target": "build" }],
+      "options": {
+        "command": "apps/web-e2e/visual/run.sh --update-snapshots=all"
+      }
     }
   }
 }

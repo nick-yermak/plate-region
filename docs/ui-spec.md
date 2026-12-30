@@ -81,4 +81,4 @@ Living specification of `apps/web` screens and behaviour. UI issues of Epic 2 re
 
 - Unit tests (Vitest) and end-to-end tests (Playwright) are acceptance criteria of every UI issue, not separate tasks.
 - End-to-end techniques to cover: user journeys (search → result → voivodeship), mobile emulation and several screen sizes, photo upload and camera input (Epic 4), visual regression with screenshots.
-- Visual regression baselines are taken and compared in one environment, the Playwright Docker image, both locally and in CI: screenshots differ between operating systems.
+- Visual regression baselines are taken and compared in one environment, the Playwright Docker image, both locally and in CI: screenshots differ between operating systems. Pages, commands and tolerance: D-70.

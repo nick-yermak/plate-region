@@ -42,7 +42,7 @@ Versions for Angular, Nx and other packages are in [`package.json`](package.json
 | Styling      | NG-ZORRO with a Less theme, responsive mobile-first layout, light/dark theme _(planned)_                       |
 | Rendering    | Prerender + hydration, PWA (service worker, offline, install) _(planned)_                                      |
 | Recognition  | Tesseract.js in a Web Worker + cloud vision model via a serverless function _(planned)_                        |
-| Testing      | Vitest, Playwright (e2e, Chromium); visual regression, axe-core (a11y), Storybook _(planned)_                  |
+| Testing      | Vitest, Playwright (e2e, Chromium; visual regression in Docker); axe-core (a11y), Storybook _(planned)_        |
 | Monorepo     | Nx                                                                                                             |
 | Hosting & CI | Vercel (preview deploy per PR, production on `main`), GitHub Actions                                           |
 | AI tooling   | Cursor rules & skills; MCP servers: GitHub, Nx; Playwright MCP, custom MCP server, AI agents in CI _(planned)_ |
@@ -82,6 +82,8 @@ The app is served at http://localhost:4200.
 npx nx run-many -t lint test typecheck build
 npx playwright install chromium   # once; on Linux use: npx playwright install --with-deps chromium
 npx nx e2e web-e2e
+npx nx run web-e2e:visual          # compare with the baselines; needs Docker
+npx nx run web-e2e:visual-update   # rewrite the baselines after an intended change
 npx nx format:check --all
 npx nx format:write
 ```
