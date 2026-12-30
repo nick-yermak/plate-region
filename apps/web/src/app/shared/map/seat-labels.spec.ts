@@ -550,22 +550,24 @@ describe('placeSeatLabels', () => {
     {
       name: '328/11',
       tier: { mapPx: 328, fontPx: 11 },
+      mapMarginPx: -4,
       expected: {
-        capitals: { full: 5812, code: 982, none: 46 },
-        selected: { full: 265, code: 111, forced: 4 },
+        capitals: { full: 5803, code: 991, none: 46 },
+        selected: { full: 263, code: 112, forced: 5 },
       },
     },
     {
       name: '541/12',
       tier: { mapPx: 541, fontPx: 12 },
+      mapMarginPx: 0,
       expected: {
         capitals: { full: 6765, code: 69, none: 6 },
         selected: { full: 372, code: 8, forced: 0 },
       },
     },
   ] as const)(
-    'country map totals match margin-0 placement at $name',
-    async ({ tier, expected }) => {
+    'country map totals match placement at $name',
+    async ({ tier, mapMarginPx, expected }) => {
       const country = await loadCountryMap();
       const capitalIds = country.capitals.map(
         (c) => `${c.region1Letter}${c.firstSuffix}`,
@@ -578,7 +580,7 @@ describe('placeSeatLabels', () => {
       const options: CountryPlaceOptions = {
         capitalOrder: 'shortest-full',
         horizontalClamp: true,
-        mapMarginPx: 0,
+        mapMarginPx,
       };
 
       let capitalsFull = 0;

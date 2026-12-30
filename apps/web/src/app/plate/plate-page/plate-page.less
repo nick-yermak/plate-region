@@ -155,12 +155,6 @@ figcaption {
 }
 
 @media (width < 768px) {
-  // Inline border would eat the 328 px content width (box-sizing: border-box).
-  .car-card {
-    padding-inline: var(--pr-padding-xs);
-    border-inline-width: 0;
-  }
-
   // Drop inline padding and border so the map is the full 328 px content width at 360.
   .map-card {
     padding-inline: 0;

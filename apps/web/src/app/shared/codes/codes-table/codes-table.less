@@ -2,10 +2,14 @@
   display: block;
 }
 
-// Inline after the county name, so at narrow widths it wraps to its own line
-// instead of widening the column.
+// Balanced wrapping keeps the last line of a long county name from leaving
+// the map button alone on the next line.
+.county-cell {
+  text-wrap: balance;
+}
+
+// Inline after the county name; vertical-align keeps the icon on the text line.
 .map-button {
-  margin-inline-start: var(--pr-padding-xs);
   vertical-align: middle;
 }
 
@@ -38,5 +42,12 @@
 @media (max-width: 423px) {
   .plate-col app-plate {
     font-size: 21.05px;
+  }
+}
+
+// Below 360 px the codes table is the only page content that may scroll sideways.
+@media (width < 360px) {
+  :host {
+    overflow-x: auto;
   }
 }
