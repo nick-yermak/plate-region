@@ -42,7 +42,8 @@ export type PlaceSeatLabelsOptions = {
   readonly horizontalClamp?: boolean;
   /**
    * How far a label may sit past the map edge in CSS px. Dialog default 8;
-   * map of Poland uses 0 (no card padding below 768 px).
+   * map of Poland uses 0 from 768 px and −4 below (4 px inset: the map card
+   * has no inline padding below 768 px).
    */
   readonly mapMarginPx?: number;
 };

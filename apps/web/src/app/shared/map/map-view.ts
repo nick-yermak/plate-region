@@ -32,6 +32,10 @@ const EMPTY_SEAT_PLACEMENT: SeatLabelPlacement = {
   slideDx: 0,
 };
 
+// Negative margin keeps labels 4 px inside the 328 px map: below 768 px the
+// map card has no inline padding, so a label on the edge would sit on the card.
+const COUNTRY_NARROW_MAP_MARGIN_PX = -4;
+
 function voivodeshipName(region1: Region1, language: Language): string {
   return language === 'pl' ? region1.name : region1.nameEn.value;
 }
@@ -328,20 +332,15 @@ export function countryMapView(
   const countryOptions = {
     capitalOrder: 'shortest-full' as const,
     horizontalClamp: true,
-    mapMarginPx: 0,
   };
-  const narrowTiers = placeSeatLabels(
-    seatAreas,
-    map.viewBox,
-    COUNTRY_NARROW,
-    countryOptions,
-  );
-  const wideTiers = placeSeatLabels(
-    seatAreas,
-    map.viewBox,
-    COUNTRY_WIDE,
-    countryOptions,
-  );
+  const narrowTiers = placeSeatLabels(seatAreas, map.viewBox, COUNTRY_NARROW, {
+    ...countryOptions,
+    mapMarginPx: COUNTRY_NARROW_MAP_MARGIN_PX,
+  });
+  const wideTiers = placeSeatLabels(seatAreas, map.viewBox, COUNTRY_WIDE, {
+    ...countryOptions,
+    mapMarginPx: 0,
+  });
   const seatById = new Map(seatAreas.map((area) => [area.id, area]));
 
   const areas: MapArea[] = map.counties.map((row) => {

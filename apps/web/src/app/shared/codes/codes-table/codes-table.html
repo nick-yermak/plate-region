@@ -20,7 +20,7 @@
           targetCode() !== null && row.codes.includes(targetCode()!)
         "
       >
-        <td>
+        <td class="county-cell">
           @let county =
             row.districts === null
               ? (row.county.key | transloco: row.county.params)

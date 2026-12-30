@@ -15,6 +15,7 @@ Living specification of `apps/web` screens and behaviour. UI issues of Epic 2 re
 - Links: text links are underlined in both themes; the logo, menus, tabs, links styled as buttons and the plate-style code tags are not (D-28 Update #192).
 - Languages: Polish and English. Plural forms must be handled: Polish uses the CLDR categories one, few, many and other; English uses one and other.
 - Navigation: a light top bar on every page (component background, a 1 px divider below, the Tablicomat logo — a plate with the word "TABLICOMAT" and a location pin — as the brand link to home); below 992 px (tablets and phones) its links collapse into a burger menu; on wider screens the menu is centred in the bar, with the brand at the left edge and the controls at the right edge. The bar holds the theme toggle and the language switch. Page content starts 24 px below the bar.
+- Pages work from 320 px; there only the codes table may scroll sideways.
 - No network: every lookup runs on-device against `plate-data` and `plate-domain`. No HTTP APIs in Epic 2; the app requests only its own static assets (fonts, i18n dictionaries).
 - No search history: the collection is Epic 5.
 - Zoneless: no `NgZone`, no dependency that requires zone.js.
