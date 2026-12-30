@@ -858,3 +858,14 @@ The about page (#97) names every data source of the app. The acts behind the cod
 - **Layout.** One grid with three rows; the sources card spans the first two. The columns have equal height at every width, and technology and fonts share the last row, so their tops line up too. The document order follows the rows, so keyboard focus moves left to right and down. Near 992 px the sources card has up to about 180 px of empty space, because the text on the left wraps more.
 - **Why:** one source of truth for the acts; a reader can check every kind of data the app shows.
 - **Rejected:** act links written in the dictionaries (they would drift from the registry); links to the PDFs (no amendment status); package versions in the technology text (they go stale); two column wrappers stretched to the same height (the tops of the last cards would not line up).
+
+### D-70 Visual regression in Docker — Accepted
+
+`web-e2e:visual` compares six pages (home, result, registry, voivodeship, charts, about) with committed baselines in the light and dark themes at 1280×800 and 360×740; `web-e2e:visual-update` rewrites the baselines. Both run `apps/web-e2e/visual/run.sh`, which starts the Playwright image of the installed `@playwright/test` version, so the package and the browser cannot drift apart. The config refuses to run outside that image.
+
+- **Split.** The app is built on the host. The container runs only Playwright and `http-server`, because the mounted `node_modules` hold the host's native binaries and Nx cannot start there.
+- **Architecture.** linux/arm64 on the developer's Mac and on the `ubuntu-24.04-arm` runner, so neither side emulates.
+- **Tolerance.** `threshold: 0` and `maxDiffPixels: 0`. With the default threshold of 0.2, changing `#8c8c8c` to `#999999` passed every test.
+- **Size.** 24 PNG files, about 2.2 MB. The registry and voivodeship pages are captured as the first screen only: their rows repeat.
+- **Why:** functional tests do not see colour, spacing or overlap; one environment removes operating-system differences without a tolerance that hides real changes.
+- **Rejected:** `npm ci` inside the container (slow, a second `node_modules`); amd64 with emulation on the Mac; baselines per operating system; a separate screenshot service; `__screenshots__/` as the folder name (ignored by git).
