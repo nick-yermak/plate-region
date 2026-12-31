@@ -35,6 +35,11 @@ const EMPTY_SEAT_PLACEMENT: SeatLabelPlacement = {
 // Negative margin keeps labels 4 px inside the 328 px map: below 768 px the
 // map card has no inline padding, so a label on the edge would sit on the card.
 const COUNTRY_NARROW_MAP_MARGIN_PX = -4;
+// Ring radius 7 + capital radius 4 + half strokes 1 + 0.75: closer markers touch.
+const COMPACT_CAPITAL_PX = 12.75;
+const RING_EXTENT_PX = 9;
+const CAPITAL_EXTENT_PX = 7;
+const COMPACT_EXTENT_PX = 4;
 
 function voivodeshipName(region1: Region1, language: Language): string {
   return language === 'pl' ? region1.name : region1.nameEn.value;
@@ -287,7 +292,7 @@ export function countryMapView(
     const scale = countryScale(mapPx);
     const dx = (filledPoint.x - capital.label.x) * scale;
     const dy = (filledPoint.y - capital.label.y) * scale;
-    return Math.hypot(dx, dy) < 12.75;
+    return Math.hypot(dx, dy) < COMPACT_CAPITAL_PX;
   };
 
   const seatAreasFor = (mapPx: number): SeatLabelArea[] => {
@@ -325,7 +330,7 @@ export function countryMapView(
       pushSeat(filledCounty, {
         selected: true,
         capital: isCapital,
-        markerExtent: 9,
+        markerExtent: RING_EXTENT_PX,
         codeText,
         fullText: seatIsCityCounty(region2)
           ? codeText
@@ -343,7 +348,9 @@ export function countryMapView(
       pushSeat(capital, {
         selected: false,
         capital: true,
-        markerExtent: capitalCompact(capital, mapPx) ? 4 : 7,
+        markerExtent: capitalCompact(capital, mapPx)
+          ? COMPACT_EXTENT_PX
+          : CAPITAL_EXTENT_PX,
         codeText,
         fullText: `${countySeat(region2)} (${codeText})`,
       });

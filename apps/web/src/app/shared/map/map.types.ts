@@ -39,8 +39,7 @@ export interface MapAreaLabel {
     readonly wide: number;
   };
   /**
-   * Half-extent of the tip marker in CSS px for label offsets. Dialog dots
-   * omit this; the map of Poland uses 9 (selected) / 7 (capital).
+   * Label offset from the point in CSS px, per tier: the half-extent of the marker, or more when a capital's label has to pass the selected ring. Dialog dots omit this.
    */
   readonly markerExtents?: {
     readonly narrow: number;

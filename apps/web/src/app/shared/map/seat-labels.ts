@@ -95,6 +95,7 @@ const DOT_HALF_PX = DOT_RADIUS_PX + DOT_HALO_PX / 2;
 const DIALOG_EXTENT_PX = 5;
 const COLLISION_PAD_PX = 2;
 const CLAMP_ANCHOR_INSET_PX = 4;
+const RING_NEAR_PX = 6;
 
 function textMetrics(
   text: string,
@@ -431,7 +432,6 @@ function tryPlaceLabel(
 function placeOne(
   area: SeatLabelArea,
   pin: LabelPin | undefined,
-  forceSelected: boolean,
   ctx: PlaceContext,
   placed: Box[],
 ): SeatLabelPlacement | undefined {
@@ -465,7 +465,7 @@ function placeOne(
       placed.push(placedOk.box);
       return placementOf('code', 'center', false, placedOk.slideDx, extent);
     }
-    if (area.selected || forceSelected) {
+    if (area.selected) {
       placed.push(
         seatLabelBox(
           area.codeText,
@@ -508,7 +508,7 @@ function placeOne(
       return placementOf('code', position, false, placedOk.slideDx, extent);
     }
   }
-  if (area.selected || forceSelected) {
+  if (area.selected) {
     // Forced code stays above; may sit on a foreign tip.
     placed.push(
       seatLabelBox(
@@ -529,18 +529,11 @@ function placeOrdered(
   ordered: readonly SeatLabelArea[],
   ctx: PlaceContext,
   pins: ReadonlyMap<string, LabelPin> = new Map(),
-  forceIds: ReadonlySet<string> = new Set(),
 ): Map<string, SeatLabelPlacement> | undefined {
   const placed: Box[] = [];
   const result = new Map<string, SeatLabelPlacement>();
   for (const area of ordered) {
-    const chosen = placeOne(
-      area,
-      pins.get(area.id),
-      forceIds.has(area.id),
-      ctx,
-      placed,
-    );
+    const chosen = placeOne(area, pins.get(area.id), ctx, placed);
     if (chosen === undefined) {
       return undefined;
     }
@@ -610,7 +603,7 @@ function nearPinExtent(
   const ring = selected.markerExtent ?? 0;
   const dx = (selected.x - near.x) * scale;
   const dy = (selected.y - near.y) * scale;
-  if (Math.hypot(dx, dy) >= own + ring + 6) {
+  if (Math.hypot(dx, dy) >= own + ring + RING_NEAR_PX) {
     return own;
   }
   let t = 0;
@@ -688,30 +681,67 @@ export function placeCountryLabels(
     return greedy;
   }
   const order = pinOrder(ordered, selected.id, near.id);
-  const candidates: Map<string, SeatLabelPlacement>[] = [];
-  const consider = (
-    pins: ReadonlyMap<string, LabelPin>,
-    forceIds: ReadonlySet<string> = new Set(),
-  ): void => {
-    const placed = placeOrdered(order, ctx, pins, forceIds);
-    if (placed !== undefined) {
-      candidates.push(placed);
+  let best = greedy;
+  let bestNone = noneCount(greedy);
+  const consider = (pins: ReadonlyMap<string, LabelPin>): boolean => {
+    const placed = placeOrdered(order, ctx, pins);
+    if (placed === undefined) {
+      return false;
     }
+    const n = noneCount(placed);
+    if (n === 0) {
+      best = placed;
+      return true;
+    }
+    if (n < bestNone) {
+      best = placed;
+      bestNone = n;
+    }
+    return false;
   };
   for (const selectedTier of ['full', 'code'] as const) {
     for (const nearTier of ['full', 'code'] as const) {
       for (const selectedPos of SEAT_LABEL_POSITIONS) {
         for (const nearPos of SEAT_LABEL_POSITIONS) {
+          if (
+            consider(
+              new Map<string, LabelPin>([
+                [
+                  selected.id,
+                  {
+                    tier: selectedTier,
+                    position: selectedPos,
+                    markerExtent: selected.markerExtent,
+                  },
+                ],
+                [
+                  near.id,
+                  {
+                    tier: nearTier,
+                    position: nearPos,
+                    markerExtent: nearPinExtent(
+                      near,
+                      selected,
+                      nearPos,
+                      ctx.scale,
+                    ),
+                  },
+                ],
+              ]),
+            )
+          ) {
+            return best;
+          }
+        }
+      }
+    }
+  }
+  if (greedy.get(selected.id)?.forced === true) {
+    for (const nearTier of ['full', 'code'] as const) {
+      for (const nearPos of SEAT_LABEL_POSITIONS) {
+        if (
           consider(
             new Map<string, LabelPin>([
-              [
-                selected.id,
-                {
-                  tier: selectedTier,
-                  position: selectedPos,
-                  markerExtent: selected.markerExtent,
-                },
-              ],
               [
                 near.id,
                 {
@@ -726,41 +756,11 @@ export function placeCountryLabels(
                 },
               ],
             ]),
-          );
+          )
+        ) {
+          return best;
         }
       }
-    }
-  }
-  if (greedy.get(selected.id)?.forced === true) {
-    for (const nearTier of ['full', 'code'] as const) {
-      for (const nearPos of SEAT_LABEL_POSITIONS) {
-        consider(
-          new Map<string, LabelPin>([
-            [
-              near.id,
-              {
-                tier: nearTier,
-                position: nearPos,
-                markerExtent: nearPinExtent(near, selected, nearPos, ctx.scale),
-              },
-            ],
-          ]),
-          new Set([selected.id]),
-        );
-      }
-    }
-  }
-  const complete = candidates.find((placed) => noneCount(placed) === 0);
-  if (complete !== undefined) {
-    return complete;
-  }
-  let best = greedy;
-  let bestNone = noneCount(greedy);
-  for (const candidate of candidates) {
-    const n = noneCount(candidate);
-    if (n < bestNone) {
-      best = candidate;
-      bestNone = n;
     }
   }
   return best;
