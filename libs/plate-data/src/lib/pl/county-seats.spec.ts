@@ -23,6 +23,7 @@ describe('countySeat', () => {
       ['DW', 'Wrocław'],
       ['DJE', 'Jelenia Góra'],
       ['WA', 'Warszawa'],
+      ['KTT', 'Zakopane'],
     ];
     expect(
       expected.map(([code]) => [code, countySeat(region2ByFirstCode(code))]),

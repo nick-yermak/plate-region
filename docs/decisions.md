@@ -770,7 +770,7 @@ The result page (#146) draws the county map of D-60 with an own SVG component in
 
 ### D-62 Map of Poland with all counties — Accepted
 
-The result page will show the whole of Poland with all 380 counties (#154), and the voivodeship page drawer (#147) and the home background (#148) may reuse it. The D-60 generator also writes one module of the whole country, `country-map-data.ts`, which `loadCountryMap()` loads as a lazy chunk (#152).
+The result page will show the whole of Poland with all 380 counties (#154), and the home background (#148) may reuse it. The D-60 generator also writes one module of the whole country, `country-map-data.ts`, which `loadCountryMap()` loads as a lazy chunk (#152).
 
 - **Content.** All 380 counties as paths with an integer label point, the outline of Poland, and the borders between voivodeships as one path of open lines, each border once; a voivodeship is highlighted by filling its counties. The 18 voivodeship capitals (all cities with powiat rights; Kuyavian-Pomeranian and Lubusz have two) are references to county rows; the generator finds them from a table of TERYT codes and checks the name and the city kind. Warsaw districts are not drawn at this scale: an average district would be about 5 px across on a 650 px map, so they stay in the zoomed view (D-60). Internal sea waters are included as in D-60; clipping to land is #156, for all modules at once.
 - **Pipeline.** As D-60, with the projection fitted to all counties: view box 1000 by 938. Visvalingam weight 16; the arcs of the 43 counties whose planar area before simplification is below 200 square view-box units are simplified as at weight 2, so every county keeps at least 5 vertices. Labels are the polylabel point of the simplified shape rounded to integers, without the radius.
@@ -825,6 +825,7 @@ The result dialog labels each county with its seat and code, and the map of Pola
 - **Storage.** 380 names in `registry.region2` order, the row format of D-62; Polish in both languages (D-54 Names). The module is 5 773 bytes minified, 2 153 with `gzip -9 -n`.
 - **Why:** one official document lists every seat; the registry order needs no keys; the act stays the only source of the registry.
 - **Rejected:** a seat field in the registry (D-26 keeps the act as its source); the KSNG list of 2024 (`pdftotext` gets only 89 lines of text from its PDF); Wikipedia (not an official source); seat coordinates (the dialog puts the dot at the county's label point, #161).
+- **Update (#144):** the seat supplements the act name and does not replace it as data: a county is wider than its seat town, and 45 land counties share their seat with a city county. In the UI the seat comes first (`countyHeading`, D-54 Names Update #169), because people often know a county by its seat town; this supersedes the "secondary text" wording of #144. Land counties that share a seat are marked "(powiat)" / "(county)" without the act name, which stays in the County row of the result page and in the registry search (D-68). Measured at 360 px in both languages (Chromium on Linux): no overflow on `/registry`, the 16 voivodeship pages and the result pages of all 314 land counties.
 
 ### D-66 The result dialog loads with @defer — Accepted
 
