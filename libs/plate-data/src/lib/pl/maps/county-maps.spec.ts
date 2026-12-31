@@ -24,6 +24,54 @@ const PRIMARY_LETTERS = [
   'Z',
 ] as const;
 
+const SEAT_IN_CITY_COUNTY = [
+  'BIA',
+  'BLM',
+  'BSU',
+  'CBY',
+  'CGR',
+  'CTR',
+  'CWL',
+  'DJE',
+  'DLE',
+  'DBA',
+  'DWR',
+  'ELW',
+  'EPI',
+  'ESK',
+  'FGW',
+  'FZI',
+  'GSL',
+  'KRA',
+  'KNS',
+  'KTA',
+  'LBI',
+  'LCH',
+  'LUB',
+  'LZA',
+  'NEB',
+  'NOL',
+  'OPO',
+  'PKA',
+  'PKN',
+  'PLE',
+  'POZ',
+  'RKR',
+  'RPR',
+  'RZE',
+  'RTA',
+  'SBI',
+  'SCZ',
+  'SGL',
+  'SRB',
+  'TKI',
+  'WOS',
+  'WPL',
+  'WRA',
+  'WSI',
+  'ZKO',
+] as const;
+
 const VOIVODESHIP_PREFIX: Readonly<Record<string, string>> = {
   B: '20',
   C: '04',
@@ -372,6 +420,73 @@ describe('county maps', () => {
   it('puts the label of every multi-part county on its largest part', async () => {
     expect(await multiPartLabelsOffLargest()).toEqual({});
   });
+
+  it('leaves the seat out of the 45 land counties seated in a city county', async () => {
+    const loaded = await loadAllCountyMaps();
+    const codes = loaded.flatMap(({ map }) =>
+      map.counties
+        .filter((county) => county.seat === undefined)
+        .map((county) => `${county.region1Letter}${county.firstSuffix}`),
+    );
+    expect(codes).toEqual([...SEAT_IN_CITY_COUNTY]);
+  });
+
+  it('puts every seat inside its own county', async () => {
+    const loaded = await loadAllCountyMaps();
+    const outside: string[] = [];
+    for (const { map } of loaded) {
+      for (const county of map.counties) {
+        if (county.seat === undefined) continue;
+        const rings = pathRingsAbsolute(county.path);
+        let hits = 0;
+        for (const ring of rings) {
+          if (pointInRing([county.seat.x, county.seat.y], ring)) hits += 1;
+        }
+        if (hits % 2 !== 1) {
+          outside.push(`${county.region1Letter}${county.firstSuffix}`);
+        }
+      }
+    }
+    expect(outside).toEqual([]);
+  });
+
+  it('gives every seat of a map its own point', async () => {
+    const loaded = await loadAllCountyMaps();
+    const shared: string[] = [];
+    for (const { map } of loaded) {
+      const seen = new Map<string, string>();
+      for (const county of map.counties) {
+        if (county.seat === undefined) continue;
+        const code = `${county.region1Letter}${county.firstSuffix}`;
+        const key = `${county.seat.x},${county.seat.y}`;
+        const previous = seen.get(key);
+        if (previous === undefined) {
+          seen.set(key, code);
+        } else {
+          shared.push(`${previous},${code}`);
+        }
+      }
+    }
+    expect(shared).toEqual([]);
+  });
+
+  it.each([
+    ['G', 'PU', 574.1, 104.8],
+    ['G', 'DA', 645.3, 349.8],
+    ['G', 'D', 647.1, 301.2],
+    ['D', 'W', 727.3, 391.6],
+    ['K', 'TT', 382.7, 780.9],
+    ['W', 'A', 457.5, 531.3],
+  ] as const)(
+    'places the seat of %s%s at %d, %d',
+    async (letter, suffix, x, y) => {
+      const map = await countyMapLoaders[letter]();
+      const county = map.counties.find(
+        (row) => row.region1Letter === letter && row.firstSuffix === suffix,
+      );
+      expect(county?.seat).toEqual({ x, y });
+    },
+  );
 
   it('removes the internal sea waters from the coastal counties of Pomeranian', async () => {
     const map = await countyMapLoaders['G']();

@@ -19,6 +19,13 @@ export const countyMapWaterProvenance = {
   sha256: '5d9281ada2a70e259cf67e4847a9df69e4f91c2705f9f65ff04c1f96c07817af',
 } as const satisfies CountyMapProvenance;
 
+export const countySeatPointsProvenance = {
+  title: 'GUGiK, Państwowy Rejestr Nazw Geograficznych — miejscowości',
+  url: 'https://opendata.geoportal.gov.pl/prng/PRNG_MIEJSCOWOSCI_SHP.zip',
+  downloaded: '2026-12-31',
+  sha256: 'ed9d8ba9f749922922ef6500f30248d1ada972ebceee8551a55a961193ca4b8b',
+} as const satisfies CountyMapProvenance;
+
 export const countyMapLoaders: Readonly<
   Record<string, () => Promise<CountyMap>>
 > = {

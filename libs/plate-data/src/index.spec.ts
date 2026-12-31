@@ -8,6 +8,7 @@ describe('plate-data public API', () => {
       'countyMapProvenance',
       'countyMapWaterProvenance',
       'countySeat',
+      'countySeatPointsProvenance',
       'countySeatsProvenance',
       'decodeCountySeats',
       'fullCodes',

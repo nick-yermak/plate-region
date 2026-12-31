@@ -8,6 +8,7 @@ export {
   countyMapLoaders,
   countyMapProvenance,
   countyMapWaterProvenance,
+  countySeatPointsProvenance,
   loadWarsawDistrictMap,
 } from './lib/pl/maps/county-maps';
 export { loadCountryMap } from './lib/pl/maps/country-map';

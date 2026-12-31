@@ -21,6 +21,8 @@ export interface CountyMapCounty {
   /** SVG path data in view box units. */
   readonly path: string;
   readonly label: MapLabel;
+  /** The seat town; absent when the seat lies outside the county, in a city county. */
+  readonly seat?: MapPoint;
 }
 
 /** Map of one voivodeship with its counties. */
