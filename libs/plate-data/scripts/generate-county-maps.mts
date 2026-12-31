@@ -1857,7 +1857,14 @@ function generateCountryModule(
     }
     pathVertices += vertices;
     const label = integerLabelFor(expectDefined(simplified, matched.teryt));
-    countyRows.push([path, label.x, label.y]);
+    let x = label.x;
+    let y = label.y;
+    if (matched.seat !== undefined) {
+      const projected = projectPosition(matched.seat, projection);
+      x = Math.round(projected[0] as number);
+      y = Math.round(projected[1] as number);
+    }
+    countyRows.push([path, x, y]);
     crossingUnits.push({ name: code, path });
   }
 
