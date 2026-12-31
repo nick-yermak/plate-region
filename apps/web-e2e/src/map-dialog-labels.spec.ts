@@ -102,3 +102,14 @@ test(
     }
   },
 );
+
+test('map-dialog-dots-only-at-towns', { tag: '@desktop' }, async ({ page }) => {
+  await openDialogForPlate(page, 'GD 16743');
+  await expect(page.locator('.ant-modal circle.seat-dot')).toHaveCount(19);
+  await expect(
+    page.locator('.ant-modal circle.seat-dot[data-area-id="GSL"]'),
+  ).toHaveCount(0);
+  await expect(
+    page.locator('.ant-modal text.seat-label-wide:visible[data-area-id="GSL"]'),
+  ).toHaveText('GSL');
+});

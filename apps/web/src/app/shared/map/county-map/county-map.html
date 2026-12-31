@@ -56,24 +56,35 @@
     <circle class="marker" [attr.cx]="marker.cx" [attr.cy]="marker.cy" r="7" />
   }
   @for (marker of capitalMarkerPositions(); track $index) {
-    <circle
-      class="capital-marker-halo"
-      [attr.cx]="marker.cx"
-      [attr.cy]="marker.cy"
-      r="4"
-    />
-    <circle
-      class="capital-marker"
-      [attr.cx]="marker.cx"
-      [attr.cy]="marker.cy"
-      r="4"
-    />
-    <circle
-      class="capital-marker-dot"
-      [attr.cx]="marker.cx"
-      [attr.cy]="marker.cy"
-      r="1.5"
-    />
+    <g
+      [class.compact-narrow]="marker.compactNarrow"
+      [class.compact-wide]="marker.compactWide"
+    >
+      <circle
+        class="capital-marker-halo"
+        [attr.cx]="marker.cx"
+        [attr.cy]="marker.cy"
+        r="4"
+      />
+      <circle
+        class="capital-marker"
+        [attr.cx]="marker.cx"
+        [attr.cy]="marker.cy"
+        r="4"
+      />
+      <circle
+        class="capital-marker-dot"
+        [attr.cx]="marker.cx"
+        [attr.cy]="marker.cy"
+        r="1.5"
+      />
+      <circle
+        class="capital-compact"
+        [attr.cx]="marker.cx"
+        [attr.cy]="marker.cy"
+        r="2.5"
+      />
+    </g>
   }
   @for (area of overlayLabels(); track area.id) {
     <text

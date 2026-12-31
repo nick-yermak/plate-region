@@ -14,7 +14,7 @@ import {
 
 export type SeatLabelTier = 'full' | 'code' | 'none';
 
-export type SeatLabelPosition = 'above' | 'below' | 'right' | 'left';
+export type SeatLabelPosition = 'above' | 'below' | 'right' | 'left' | 'center';
 
 export const SEAT_LABEL_POSITIONS: readonly SeatLabelPosition[] = [
   'above',
@@ -63,6 +63,8 @@ export interface SeatLabelArea {
    * use the seat-dot square (±4). Country: 9 selected / 7 capital.
    */
   readonly markerExtent?: number;
+  /** A code without a dot: the county's seat lies in a city county. */
+  readonly codeOnly?: boolean;
   /** Index in CountryMap.capitals for shortest-full ties. */
   readonly registryIndex?: number;
 }
@@ -74,6 +76,8 @@ export interface SeatLabelPlacement {
   readonly forced: boolean;
   /** Extra CSS px on dx for edge slide (above/below). */
   readonly slideDx: number;
+  /** Marker half-extent used for this placement; dialog dots omit it. */
+  readonly markerExtent?: number;
 }
 
 type Box = {
@@ -91,6 +95,7 @@ const DOT_HALF_PX = DOT_RADIUS_PX + DOT_HALO_PX / 2;
 const DIALOG_EXTENT_PX = 5;
 const COLLISION_PAD_PX = 2;
 const CLAMP_ANCHOR_INSET_PX = 4;
+const RING_NEAR_PX = 6;
 
 function textMetrics(
   text: string,
@@ -162,6 +167,12 @@ export function seatLabelSvgAttrs(
         dx: -(DOT_LABEL_SIDE_GAP_PX + shift),
         dy: DOT_LABEL_SIDE_BASELINE_PX,
         textAnchor: 'end',
+      };
+    case 'center':
+      return {
+        dx: 0,
+        dy: DOT_LABEL_SIDE_BASELINE_PX,
+        textAnchor: 'middle',
       };
   }
 }
@@ -296,6 +307,34 @@ function fullLabelWidth(text: string, fontPx: number): number {
   return textMetrics(text, fontPx).width;
 }
 
+type LabelPin = {
+  readonly tier: 'full' | 'code';
+  readonly position: SeatLabelPosition;
+  readonly markerExtent: number | undefined;
+};
+
+type PlaceContext = {
+  readonly scale: number;
+  readonly mapW: number;
+  readonly mapH: number;
+  readonly fontPx: number;
+  readonly horizontalClamp: boolean;
+  readonly mapMarginPx: number;
+  readonly markers: ReadonlyMap<string, Box>;
+};
+
+function placementOf(
+  tier: SeatLabelTier,
+  position: SeatLabelPosition,
+  forced: boolean,
+  slideDx: number,
+  markerExtent: number | undefined,
+): SeatLabelPlacement {
+  return markerExtent === undefined
+    ? { tier, position, forced, slideDx }
+    : { tier, position, forced, slideDx, markerExtent };
+}
+
 function orderAreas(
   areas: readonly SeatLabelArea[],
   capitalOrder: CapitalOrder,
@@ -304,6 +343,11 @@ function orderAreas(
   return [...areas].sort((a, b) => {
     if (a.selected !== b.selected) {
       return a.selected ? -1 : 1;
+    }
+    const aCodeOnly = a.codeOnly === true;
+    const bCodeOnly = b.codeOnly === true;
+    if (aCodeOnly !== bCodeOnly) {
+      return aCodeOnly ? -1 : 1;
     }
     if (a.capital !== b.capital) {
       return a.capital ? -1 : 1;
@@ -323,6 +367,209 @@ function orderAreas(
   });
 }
 
+function markerMap(
+  areas: readonly SeatLabelArea[],
+  scale: number,
+): Map<string, Box> {
+  const markers = new Map<string, Box>();
+  for (const area of areas) {
+    if (area.codeOnly === true) {
+      continue;
+    }
+    markers.set(
+      area.id,
+      markerObstacleBox(area.x * scale, area.y * scale, area.markerExtent),
+    );
+  }
+  return markers;
+}
+
+function tryPlaceLabel(
+  area: SeatLabelArea,
+  text: string,
+  position: SeatLabelPosition,
+  markerExtent: number | undefined,
+  ctx: PlaceContext,
+  placed: readonly Box[],
+): { slideDx: number; box: Box } | undefined {
+  const cx = area.x * ctx.scale;
+  const cy = area.y * ctx.scale;
+  const raw = seatLabelBox(text, cx, cy, ctx.fontPx, position, markerExtent);
+  let box = raw;
+  let slideDx = 0;
+  if (ctx.horizontalClamp && (position === 'above' || position === 'below')) {
+    const clamped = applyHorizontalClamp(
+      raw,
+      cx,
+      ctx.mapW,
+      ctx.mapH,
+      ctx.mapMarginPx,
+    );
+    if (!clamped.ok) {
+      return undefined;
+    }
+    box = clamped.box;
+    slideDx = clamped.slideDx;
+  } else if (!insideMap(raw, ctx.mapW, ctx.mapH, ctx.mapMarginPx)) {
+    return undefined;
+  }
+  for (const [id, marker] of ctx.markers) {
+    if (id === area.id) {
+      continue;
+    }
+    if (boxesOverlap(box, marker)) {
+      return undefined;
+    }
+  }
+  for (const prior of placed) {
+    if (boxesOverlap(box, prior)) {
+      return undefined;
+    }
+  }
+  return { slideDx, box };
+}
+
+function placeOne(
+  area: SeatLabelArea,
+  pin: LabelPin | undefined,
+  ctx: PlaceContext,
+  placed: Box[],
+): SeatLabelPlacement | undefined {
+  const extent = pin?.markerExtent ?? area.markerExtent;
+  if (pin !== undefined) {
+    const text = pin.tier === 'full' ? area.fullText : area.codeText;
+    const placedOk = tryPlaceLabel(
+      area,
+      text,
+      pin.position,
+      extent,
+      ctx,
+      placed,
+    );
+    if (placedOk === undefined) {
+      return undefined;
+    }
+    placed.push(placedOk.box);
+    return placementOf(pin.tier, pin.position, false, placedOk.slideDx, extent);
+  }
+  if (area.codeOnly === true) {
+    const placedOk = tryPlaceLabel(
+      area,
+      area.codeText,
+      'center',
+      extent,
+      ctx,
+      placed,
+    );
+    if (placedOk !== undefined) {
+      placed.push(placedOk.box);
+      return placementOf('code', 'center', false, placedOk.slideDx, extent);
+    }
+    if (area.selected) {
+      placed.push(
+        seatLabelBox(
+          area.codeText,
+          area.x * ctx.scale,
+          area.y * ctx.scale,
+          ctx.fontPx,
+          'center',
+          extent,
+        ),
+      );
+      return placementOf('code', 'center', true, 0, extent);
+    }
+    return placementOf('none', 'above', false, 0, extent);
+  }
+  for (const position of SEAT_LABEL_POSITIONS) {
+    const placedOk = tryPlaceLabel(
+      area,
+      area.fullText,
+      position,
+      extent,
+      ctx,
+      placed,
+    );
+    if (placedOk !== undefined) {
+      placed.push(placedOk.box);
+      return placementOf('full', position, false, placedOk.slideDx, extent);
+    }
+  }
+  for (const position of SEAT_LABEL_POSITIONS) {
+    const placedOk = tryPlaceLabel(
+      area,
+      area.codeText,
+      position,
+      extent,
+      ctx,
+      placed,
+    );
+    if (placedOk !== undefined) {
+      placed.push(placedOk.box);
+      return placementOf('code', position, false, placedOk.slideDx, extent);
+    }
+  }
+  if (area.selected) {
+    // Forced code stays above; may sit on a foreign tip.
+    placed.push(
+      seatLabelBox(
+        area.codeText,
+        area.x * ctx.scale,
+        area.y * ctx.scale,
+        ctx.fontPx,
+        'above',
+        extent,
+      ),
+    );
+    return placementOf('code', 'above', true, 0, extent);
+  }
+  return placementOf('none', 'above', false, 0, extent);
+}
+
+function placeOrdered(
+  ordered: readonly SeatLabelArea[],
+  ctx: PlaceContext,
+  pins: ReadonlyMap<string, LabelPin> = new Map(),
+): Map<string, SeatLabelPlacement> | undefined {
+  const placed: Box[] = [];
+  const result = new Map<string, SeatLabelPlacement>();
+  for (const area of ordered) {
+    const chosen = placeOne(area, pins.get(area.id), ctx, placed);
+    if (chosen === undefined) {
+      return undefined;
+    }
+    result.set(area.id, chosen);
+  }
+  return result;
+}
+
+function noneCount(placement: ReadonlyMap<string, SeatLabelPlacement>): number {
+  let none = 0;
+  for (const placed of placement.values()) {
+    if (placed.tier === 'none') {
+      none += 1;
+    }
+  }
+  return none;
+}
+
+function contextOf(
+  areas: readonly SeatLabelArea[],
+  viewBox: MapViewBox,
+  tier: SeatLabelTierConfig,
+  options: PlaceSeatLabelsOptions,
+): PlaceContext {
+  const scale = tier.mapPx / Math.max(viewBox.width, viewBox.height);
+  return {
+    scale,
+    mapW: viewBox.width * scale,
+    mapH: viewBox.height * scale,
+    fontPx: tier.fontPx,
+    horizontalClamp: options.horizontalClamp ?? false,
+    mapMarginPx: options.mapMarginPx ?? DIALOG_MAP_MARGIN_PX,
+    markers: markerMap(areas, scale),
+  };
+}
+
 /**
  * Places seat/code labels without overlaps at a fixed map width.
  * Defaults match the dialog (D-61 Update #161). Country options: shortest-full
@@ -335,120 +582,186 @@ export function placeSeatLabels(
   options: PlaceSeatLabelsOptions = {},
 ): ReadonlyMap<string, SeatLabelPlacement> {
   const capitalOrder = options.capitalOrder ?? 'radius';
-  const horizontalClamp = options.horizontalClamp ?? false;
-  const mapMarginPx = options.mapMarginPx ?? DIALOG_MAP_MARGIN_PX;
-  const scale = tier.mapPx / Math.max(viewBox.width, viewBox.height);
-  const mapW = viewBox.width * scale;
-  const mapH = viewBox.height * scale;
   const ordered = orderAreas(areas, capitalOrder, tier.fontPx);
-  const markers = new Map(
-    areas.map((area) => {
-      const cx = area.x * scale;
-      const cy = area.y * scale;
-      return [area.id, markerObstacleBox(cx, cy, area.markerExtent)] as const;
-    }),
+  const placed = placeOrdered(
+    ordered,
+    contextOf(areas, viewBox, tier, options),
   );
-  const placed: Box[] = [];
-  const result = new Map<string, SeatLabelPlacement>();
-
-  for (const area of ordered) {
-    const cx = area.x * scale;
-    const cy = area.y * scale;
-    const tryPlace = (
-      text: string,
-      position: SeatLabelPosition,
-    ): { slideDx: number } | undefined => {
-      const raw = seatLabelBox(
-        text,
-        cx,
-        cy,
-        tier.fontPx,
-        position,
-        area.markerExtent,
-      );
-      let box = raw;
-      let slideDx = 0;
-      if (horizontalClamp && (position === 'above' || position === 'below')) {
-        const clamped = applyHorizontalClamp(raw, cx, mapW, mapH, mapMarginPx);
-        if (!clamped.ok) {
-          return undefined;
-        }
-        box = clamped.box;
-        slideDx = clamped.slideDx;
-      } else if (!insideMap(raw, mapW, mapH, mapMarginPx)) {
-        return undefined;
-      }
-      for (const [id, marker] of markers) {
-        if (id === area.id) {
-          continue;
-        }
-        if (boxesOverlap(box, marker)) {
-          return undefined;
-        }
-      }
-      for (const prior of placed) {
-        if (boxesOverlap(box, prior)) {
-          return undefined;
-        }
-      }
-      placed.push(box);
-      return { slideDx };
-    };
-    let chosen: SeatLabelPlacement | undefined;
-    for (const position of SEAT_LABEL_POSITIONS) {
-      const placedOk = tryPlace(area.fullText, position);
-      if (placedOk !== undefined) {
-        chosen = {
-          tier: 'full',
-          position,
-          forced: false,
-          slideDx: placedOk.slideDx,
-        };
-        break;
-      }
-    }
-    if (chosen === undefined) {
-      for (const position of SEAT_LABEL_POSITIONS) {
-        const placedOk = tryPlace(area.codeText, position);
-        if (placedOk !== undefined) {
-          chosen = {
-            tier: 'code',
-            position,
-            forced: false,
-            slideDx: placedOk.slideDx,
-          };
-          break;
-        }
-      }
-    }
-    if (chosen === undefined && area.selected) {
-      // Forced code stays above; may sit on a foreign tip.
-      placed.push(
-        seatLabelBox(
-          area.codeText,
-          cx,
-          cy,
-          tier.fontPx,
-          'above',
-          area.markerExtent,
-        ),
-      );
-      chosen = {
-        tier: 'code',
-        position: 'above',
-        forced: true,
-        slideDx: 0,
-      };
-    }
-    result.set(
-      area.id,
-      chosen ?? {
-        tier: 'none',
-        position: 'above',
-        forced: false,
-        slideDx: 0,
-      },
-    );
+  if (placed === undefined) {
+    throw new Error('unpinned placement dropped a label');
   }
-  return result;
+  return placed;
+}
+
+function nearPinExtent(
+  near: SeatLabelArea,
+  selected: SeatLabelArea,
+  position: SeatLabelPosition,
+  scale: number,
+): number {
+  const own = near.markerExtent ?? 0;
+  const ring = selected.markerExtent ?? 0;
+  const dx = (selected.x - near.x) * scale;
+  const dy = (selected.y - near.y) * scale;
+  if (Math.hypot(dx, dy) >= own + ring + RING_NEAR_PX) {
+    return own;
+  }
+  let t = 0;
+  if (position === 'above') {
+    t = -dy;
+  } else if (position === 'below') {
+    t = dy;
+  } else if (position === 'left') {
+    t = -dx;
+  } else if (position === 'right') {
+    t = dx;
+  }
+  return Math.max(own, ring + COLLISION_PAD_PX + t);
+}
+
+function closestCapital(
+  areas: readonly SeatLabelArea[],
+  selected: SeatLabelArea,
+): SeatLabelArea | undefined {
+  let best: SeatLabelArea | undefined;
+  let bestDist = Infinity;
+  for (const area of areas) {
+    if (!area.capital || area.id === selected.id) {
+      continue;
+    }
+    const dist = Math.hypot(area.x - selected.x, area.y - selected.y);
+    if (dist < bestDist) {
+      best = area;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+function pinOrder(
+  ordered: readonly SeatLabelArea[],
+  selectedId: string,
+  nearId: string,
+): SeatLabelArea[] {
+  const selected = ordered.find((area) => area.id === selectedId);
+  const near = ordered.find((area) => area.id === nearId);
+  if (selected === undefined || near === undefined) {
+    return [...ordered];
+  }
+  return [
+    selected,
+    near,
+    ...ordered.filter((area) => area.id !== selectedId && area.id !== nearId),
+  ];
+}
+
+/**
+ * Country labels: greedy placement, then a pair search of the selected county
+ * and the nearest capital when a label is missing.
+ */
+export function placeCountryLabels(
+  areas: readonly SeatLabelArea[],
+  viewBox: MapViewBox,
+  tier: SeatLabelTierConfig,
+  options: PlaceSeatLabelsOptions = {},
+): ReadonlyMap<string, SeatLabelPlacement> {
+  const capitalOrder = options.capitalOrder ?? 'shortest-full';
+  const ordered = orderAreas(areas, capitalOrder, tier.fontPx);
+  const ctx = contextOf(areas, viewBox, tier, options);
+  const greedy = placeOrdered(ordered, ctx);
+  if (greedy === undefined) {
+    throw new Error('unpinned placement dropped a label');
+  }
+  const selected = areas.find((area) => area.selected);
+  if (selected === undefined || noneCount(greedy) === 0) {
+    return greedy;
+  }
+  const near = closestCapital(areas, selected);
+  if (near === undefined) {
+    return greedy;
+  }
+  const order = pinOrder(ordered, selected.id, near.id);
+  let best = greedy;
+  let bestNone = noneCount(greedy);
+  const consider = (pins: ReadonlyMap<string, LabelPin>): boolean => {
+    const placed = placeOrdered(order, ctx, pins);
+    if (placed === undefined) {
+      return false;
+    }
+    const n = noneCount(placed);
+    if (n === 0) {
+      best = placed;
+      return true;
+    }
+    if (n < bestNone) {
+      best = placed;
+      bestNone = n;
+    }
+    return false;
+  };
+  for (const selectedTier of ['full', 'code'] as const) {
+    for (const nearTier of ['full', 'code'] as const) {
+      for (const selectedPos of SEAT_LABEL_POSITIONS) {
+        for (const nearPos of SEAT_LABEL_POSITIONS) {
+          if (
+            consider(
+              new Map<string, LabelPin>([
+                [
+                  selected.id,
+                  {
+                    tier: selectedTier,
+                    position: selectedPos,
+                    markerExtent: selected.markerExtent,
+                  },
+                ],
+                [
+                  near.id,
+                  {
+                    tier: nearTier,
+                    position: nearPos,
+                    markerExtent: nearPinExtent(
+                      near,
+                      selected,
+                      nearPos,
+                      ctx.scale,
+                    ),
+                  },
+                ],
+              ]),
+            )
+          ) {
+            return best;
+          }
+        }
+      }
+    }
+  }
+  if (greedy.get(selected.id)?.forced === true) {
+    for (const nearTier of ['full', 'code'] as const) {
+      for (const nearPos of SEAT_LABEL_POSITIONS) {
+        if (
+          consider(
+            new Map<string, LabelPin>([
+              [
+                near.id,
+                {
+                  tier: nearTier,
+                  position: nearPos,
+                  markerExtent: nearPinExtent(
+                    near,
+                    selected,
+                    nearPos,
+                    ctx.scale,
+                  ),
+                },
+              ],
+            ]),
+          )
+        ) {
+          return best;
+        }
+      }
+    }
+  }
+  return best;
 }

@@ -311,3 +311,18 @@ test(
     );
   },
 );
+
+test(
+  'map-country-capital-beside-ring',
+  { tag: ['@desktop', '@mobile'] },
+  async ({ page }, testInfo) => {
+    await page.goto(`/plate/${encodeURIComponent('SI 12345')}`);
+    const map = await countryMap(page);
+    await expect(map.locator('circle.capital-compact:visible')).toHaveCount(1);
+    await expect(map.locator('circle.capital-marker:visible')).toHaveCount(17);
+    const sk = map.locator('text.seat-label:visible[data-area-id="SK"]');
+    await expect(sk).toHaveText(
+      testInfo.project.name === 'mobile' ? 'SK' : 'Katowice (SK)',
+    );
+  },
+);

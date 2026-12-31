@@ -7,9 +7,9 @@ import { TRANSLOCO_TESTING } from '../../i18n/testing-langs';
 const ISAP = 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=';
 
 const MAPS_TEXT_EN =
-  'Administrative boundaries and internal sea waters: Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii, as of 2026-11-03 (boundaries) and 2026-05-07 (internal sea waters).';
+  'Administrative boundaries and internal sea waters: Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii, as of 2026-11-03 (boundaries) and 2026-05-07 (internal sea waters). County seats: Państwowy Rejestr Nazw Geograficznych (PRNG) of the same office, as of 2026-12-23.';
 const MAPS_TEXT_PL =
-  'Granice administracyjne i morskie wody wewnętrzne: Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii, stan na 2026-11-03 (granice) i 2026-05-07 (morskie wody wewnętrzne).';
+  'Granice administracyjne i morskie wody wewnętrzne: Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii, stan na 2026-11-03 (granice) i 2026-05-07 (morskie wody wewnętrzne). Siedziby powiatów: Państwowy Rejestr Nazw Geograficznych (PRNG) tego samego urzędu, stan na 2026-12-23.';
 
 describe('AboutPage', () => {
   beforeEach(async () => {

@@ -114,6 +114,8 @@ export class CountyMapComponent {
     return markers.map((marker) => ({
       cx: `${(marker.x / width) * 100}%`,
       cy: `${(marker.y / height) * 100}%`,
+      compactNarrow: marker.compact.narrow,
+      compactWide: marker.compact.wide,
     }));
   });
 

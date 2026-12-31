@@ -59,15 +59,17 @@ export function voivodeshipDialogMapView(
     const codeText = isFilled && plateCode !== undefined ? plateCode : codes[0];
     const fullText = `${countySeat(region2)} (${codeText})`;
     const selected = isFilled;
+    const point = county.seat ?? county.label;
     return {
       id: codes[0],
-      x: county.label.x,
-      y: county.label.y,
+      x: point.x,
+      y: point.y,
       radius: county.label.radius,
       fullText,
       codeText,
       selected,
       capital: capitals.has(codes[0]),
+      codeOnly: county.seat === undefined,
     };
   });
   const narrowTiers = placeSeatLabels(seatAreas, map.viewBox, NARROW);
@@ -97,6 +99,8 @@ export function voivodeshipDialogMapView(
         ...area,
         label: {
           ...area.label,
+          x: seat.x,
+          y: seat.y,
           text: seat.fullText,
           codeText: seat.codeText,
           visible: false,
@@ -116,6 +120,7 @@ export function voivodeshipDialogMapView(
             narrow: narrow.slideDx,
             wide: wide.slideDx,
           },
+          codeOnly: seat.codeOnly === true,
         },
       };
     }),

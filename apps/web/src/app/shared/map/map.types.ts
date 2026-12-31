@@ -9,7 +9,7 @@ export interface MapLink {
 
 export type SeatLabelVisibility = 'full' | 'code' | 'none';
 
-export type SeatLabelPosition = 'above' | 'below' | 'right' | 'left';
+export type SeatLabelPosition = 'above' | 'below' | 'right' | 'left' | 'center';
 
 export interface MapAreaLabel {
   readonly x: number;
@@ -39,10 +39,14 @@ export interface MapAreaLabel {
     readonly wide: number;
   };
   /**
-   * Half-extent of the tip marker in CSS px for label offsets. Dialog dots
-   * omit this; the map of Poland uses 9 (selected) / 7 (capital).
+   * Label offset from the point in CSS px, per tier: the half-extent of the marker, or more when a capital's label has to pass the selected ring. Dialog dots omit this.
    */
-  readonly markerExtent?: number;
+  readonly markerExtents?: {
+    readonly narrow: number;
+    readonly wide: number;
+  };
+  /** A code without a dot: the county's seat lies in a city county. */
+  readonly codeOnly: boolean;
 }
 
 export interface MapArea {
@@ -83,6 +87,10 @@ export interface MapView {
   readonly capitalMarkers?: readonly {
     readonly x: number;
     readonly y: number;
+    readonly compact: {
+      readonly narrow: boolean;
+      readonly wide: boolean;
+    };
   }[];
   /** Result voivodeship outline for the separate button layer. */
   readonly voivodeshipButton?: {

@@ -8,7 +8,15 @@ import {
   type Region2,
 } from '@plate-region/plate-data';
 
+import type { MapView } from './map.types';
+import { voivodeshipDialogMapView } from './dialog-map-view';
 import { countryMapView, voivodeshipMapView, warsawMapView } from './map-view';
+import {
+  boxesOverlap,
+  COUNTRY_NARROW,
+  COUNTRY_WIDE,
+  seatLabelBox,
+} from './seat-labels';
 
 function region1ByLetter(letter: string): Region1 {
   const found = registry.region1.find((region) => region.letters[0] === letter);
@@ -26,6 +34,30 @@ function region2ByName(name: string, region1Letter: string): Region2 {
     throw new Error(`no region2 ${name} under ${region1Letter}`);
   }
   return found;
+}
+
+function region2ByCode(code: string): Region2 {
+  const found = registry.region2.find(
+    (region) => `${region.region1Letter}${region.suffixes[0]}` === code,
+  );
+  if (found === undefined) {
+    throw new Error(`no region2 ${code}`);
+  }
+  return found;
+}
+
+function countryViewFor(
+  map: CountryMap,
+  filled: Region2,
+): { view: MapView; selectedCode: string } {
+  const selectedCode = `${filled.region1Letter}${filled.suffixes[0]}`;
+  return {
+    view: countryMapView(map, 'en', {
+      region1: region1ByLetter(filled.region1Letter),
+      filled,
+    }),
+    selectedCode,
+  };
 }
 
 describe('map-view', () => {
@@ -451,10 +483,10 @@ describe('map-view', () => {
         region1: region1ByLetter('D'),
         filled: region2ByName('Wrocław', 'D'),
       });
-      expect(withCounty.marker).toEqual({ x: 295, y: 590 });
+      expect(withCounty.marker).toEqual({ x: 295, y: 592 });
       expect(withCounty.capitalMarkers?.length).toBe(17);
       expect(
-        withCounty.capitalMarkers?.some((m) => m.x === 295 && m.y === 590),
+        withCounty.capitalMarkers?.some((m) => m.x === 295 && m.y === 592),
       ).toBe(false);
       const land = countryMapView(map, 'en', {
         region1: region1ByLetter('D'),
@@ -467,6 +499,223 @@ describe('map-view', () => {
           filled: undefined,
         }).marker,
       ).toBeUndefined();
+    });
+
+    it.each([
+      {
+        tier: 'narrow' as const,
+        capitals: { full: 5811, code: 1011, none: 0 },
+        selected: { full: 278, code: 94, forced: 8 },
+      },
+      {
+        tier: 'wide' as const,
+        capitals: { full: 6752, code: 70, none: 0 },
+        selected: { full: 373, code: 7, forced: 0 },
+      },
+    ])(
+      'country map labels every capital whatever county is selected ($tier)',
+      ({ tier, capitals, selected }) => {
+        const capitalIds = new Set(
+          map.capitals.map((c) => `${c.region1Letter}${c.firstSuffix}`),
+        );
+        let capitalsFull = 0;
+        let capitalsCode = 0;
+        let capitalsNone = 0;
+        let selectedFull = 0;
+        let selectedCodeCount = 0;
+        let selectedForced = 0;
+        for (const region2 of registry.region2) {
+          const { view, selectedCode } = countryViewFor(map, region2);
+          const selectedArea = view.areas.find(
+            (area) => area.id === selectedCode,
+          );
+          if (selectedArea === undefined) {
+            throw new Error(`no selected area ${selectedCode}`);
+          }
+          if (selectedArea.label.forced[tier]) {
+            selectedForced += 1;
+          } else if (selectedArea.label.tiers[tier] === 'full') {
+            selectedFull += 1;
+          } else if (selectedArea.label.tiers[tier] === 'code') {
+            selectedCodeCount += 1;
+          }
+          for (const id of capitalIds) {
+            if (id === selectedCode) {
+              continue;
+            }
+            const area = view.areas.find((entry) => entry.id === id);
+            if (area === undefined) {
+              throw new Error(`no capital ${id}`);
+            }
+            if (area.label.tiers[tier] === 'full') {
+              capitalsFull += 1;
+            } else if (area.label.tiers[tier] === 'code') {
+              capitalsCode += 1;
+            } else {
+              capitalsNone += 1;
+            }
+          }
+        }
+        expect({
+          capitals: {
+            full: capitalsFull,
+            code: capitalsCode,
+            none: capitalsNone,
+          },
+          selected: {
+            full: selectedFull,
+            code: selectedCodeCount,
+            forced: selectedForced,
+          },
+        }).toEqual({ capitals, selected });
+      },
+    );
+
+    it('country map keeps its labels off each other and off the markers', () => {
+      const violations: string[] = [];
+      const capitalIds = new Set(
+        map.capitals.map((c) => `${c.region1Letter}${c.firstSuffix}`),
+      );
+      for (const region2 of registry.region2) {
+        const { view, selectedCode } = countryViewFor(map, region2);
+        for (const [tierName, tier] of [
+          ['narrow', COUNTRY_NARROW],
+          ['wide', COUNTRY_WIDE],
+        ] as const) {
+          const scale =
+            tier.mapPx / Math.max(view.viewBox.width, view.viewBox.height);
+          const markers: {
+            id: string;
+            box: ReturnType<typeof seatLabelBox>;
+          }[] = [];
+          if (view.marker !== undefined) {
+            const cx = view.marker.x * scale;
+            const cy = view.marker.y * scale;
+            markers.push({
+              id: selectedCode,
+              box: {
+                left: cx - 9,
+                right: cx + 9,
+                top: cy - 9,
+                bottom: cy + 9,
+              },
+            });
+          }
+          for (const marker of view.capitalMarkers ?? []) {
+            const area = view.areas.find(
+              (entry) =>
+                capitalIds.has(entry.id) &&
+                entry.label.x === marker.x &&
+                entry.label.y === marker.y,
+            );
+            const extent = marker.compact[tierName] ? 4 : 7;
+            const cx = marker.x * scale;
+            const cy = marker.y * scale;
+            markers.push({
+              id: area?.id ?? `${marker.x},${marker.y}`,
+              box: {
+                left: cx - extent,
+                right: cx + extent,
+                top: cy - extent,
+                bottom: cy + extent,
+              },
+            });
+          }
+          const visible: {
+            id: string;
+            box: ReturnType<typeof seatLabelBox>;
+          }[] = [];
+          for (const area of view.areas) {
+            const visibility = area.label.tiers[tierName];
+            if (visibility === 'none' || area.label.forced[tierName]) {
+              continue;
+            }
+            const text =
+              visibility === 'full' ? area.label.text : area.label.codeText;
+            const box = seatLabelBox(
+              text,
+              area.label.x * scale,
+              area.label.y * scale,
+              tier.fontPx,
+              area.label.positions[tierName],
+              area.label.markerExtents?.[tierName],
+              area.label.slideDx[tierName],
+            );
+            for (const marker of markers) {
+              if (marker.id === area.id) {
+                continue;
+              }
+              if (boxesOverlap(box, marker.box)) {
+                violations.push(
+                  `${selectedCode}@${tierName} ${area.id} label overlaps marker ${marker.id}`,
+                );
+              }
+            }
+            for (const prior of visible) {
+              if (boxesOverlap(box, prior.box)) {
+                violations.push(
+                  `${selectedCode}@${tierName} ${area.id} label overlaps label ${prior.id}`,
+                );
+              }
+            }
+            visible.push({ id: area.id, box });
+          }
+        }
+      }
+      expect(violations).toEqual([]);
+    });
+
+    it.each([
+      ['SI', { x: 480, y: 714 }, 'SK', { narrow: true, wide: true }],
+      ['GDA', { x: 446, y: 126 }, 'GD', { narrow: true, wide: true }],
+      ['POZ', { x: 317, y: 397 }, 'PO', { narrow: true, wide: false }],
+    ] as const)(
+      'country map with %s selected puts the ring at %j and draws %s near it compact at %j',
+      (code, ring, capital, compact) => {
+        const { view } = countryViewFor(map, region2ByCode(code));
+        expect(view.marker).toEqual(ring);
+        const capitalArea = view.areas.find((area) => area.id === capital);
+        const marker = view.capitalMarkers?.find(
+          (entry) =>
+            entry.x === capitalArea?.label.x &&
+            entry.y === capitalArea?.label.y,
+        );
+        expect(marker?.compact).toEqual(compact);
+      },
+    );
+
+    it('country map labels a land county seated in a city county with its code alone', () => {
+      const { view } = countryViewFor(map, region2ByName('poznański', 'P'));
+      expect(view.areas.find((area) => area.id === 'POZ')?.label.text).toBe(
+        'POZ',
+      );
+    });
+  });
+
+  describe('voivodeshipDialogMapView', () => {
+    it('puts a county at its seat and a county seated elsewhere at its label point', async () => {
+      const map = await countyMapLoaders['G']();
+      const view = voivodeshipDialogMapView(
+        map,
+        region1ByLetter('G'),
+        undefined,
+        undefined,
+        'en',
+      );
+      const gda = view.areas.find((area) => area.id === 'GDA');
+      const gsl = view.areas.find((area) => area.id === 'GSL');
+      expect([
+        gda?.label.x,
+        gda?.label.y,
+        gda?.label.codeOnly,
+        gda?.label.positions.wide,
+      ]).toEqual([645.3, 349.8, false, 'right']);
+      expect([
+        gsl?.label.x,
+        gsl?.label.y,
+        gsl?.label.codeOnly,
+        gsl?.label.positions.wide,
+      ]).toEqual([226.6, 177.1, true, 'center']);
     });
   });
 });

@@ -13,14 +13,14 @@ import {
 } from '@plate-region/plate-data';
 
 import { labelFits, labelFontSize } from './map-labels';
-import { countyHeading } from '../county/county-heading';
 import type { Language } from '../../i18n/language.types';
 import type { TranslatableMessage } from '../../i18n/i18n.types';
 import type { CountrySelection, MapArea, MapView } from './map.types';
+import { countyHeading, seatIsCityCounty } from '../county/county-heading';
 import {
   COUNTRY_NARROW,
   COUNTRY_WIDE,
-  placeSeatLabels,
+  placeCountryLabels,
   type SeatLabelArea,
   type SeatLabelPlacement,
 } from './seat-labels';
@@ -35,6 +35,11 @@ const EMPTY_SEAT_PLACEMENT: SeatLabelPlacement = {
 // Negative margin keeps labels 4 px inside the 328 px map: below 768 px the
 // map card has no inline padding, so a label on the edge would sit on the card.
 const COUNTRY_NARROW_MAP_MARGIN_PX = -4;
+// Ring radius 7 + capital radius 4 + half strokes 1 + 0.75: closer markers touch.
+const COMPACT_CAPITAL_PX = 12.75;
+const RING_EXTENT_PX = 9;
+const CAPITAL_EXTENT_PX = 7;
+const COMPACT_EXTENT_PX = 4;
 
 function voivodeshipName(region1: Region1, language: Language): string {
   return language === 'pl' ? region1.name : region1.nameEn.value;
@@ -97,6 +102,7 @@ export function voivodeshipMapView(
         positions: { narrow: 'above', wide: 'above' },
         forced: { narrow: false, wide: false },
         slideDx: { narrow: 0, wide: 0 },
+        codeOnly: false,
       },
       heading: countyHeading(region2),
       codes,
@@ -173,6 +179,7 @@ export function warsawMapView(
         positions: { narrow: 'above', wide: 'above' },
         forced: { narrow: false, wide: false },
         slideDx: { narrow: 0, wide: 0 },
+        codeOnly: false,
       },
       heading: { key: 'map.district', params: { name: district.name } },
       codes,
@@ -273,75 +280,104 @@ export function countryMapView(
           y: filledCounty.label.y,
         };
 
-  const seatAreas: SeatLabelArea[] = [];
-  const pushSeat = (
-    county: CountryMapCounty,
-    opts: {
-      selected: boolean;
-      capital: boolean;
-      markerExtent: number;
-      codeText: string;
-      fullText: string;
-    },
-  ): void => {
-    seatAreas.push({
-      id: countyCode(county),
-      x: county.label.x,
-      y: county.label.y,
-      radius: 0,
-      fullText: opts.fullText,
-      codeText: opts.codeText,
-      selected: opts.selected,
-      capital: opts.capital,
-      markerExtent: opts.markerExtent,
-      registryIndex: capitalIndex.get(countyCode(county)),
-    });
+  const countryScale = (mapPx: number): number =>
+    mapPx / Math.max(map.viewBox.width, map.viewBox.height);
+  const capitalCompact = (
+    capital: CountryMapCounty,
+    mapPx: number,
+  ): boolean => {
+    if (filledPoint === undefined) {
+      return false;
+    }
+    const scale = countryScale(mapPx);
+    const dx = (filledPoint.x - capital.label.x) * scale;
+    const dy = (filledPoint.y - capital.label.y) * scale;
+    return Math.hypot(dx, dy) < COMPACT_CAPITAL_PX;
   };
 
-  if (filledCounty !== undefined && filledCode !== undefined) {
-    const ownRegion1 = region1ByLetter(filledCounty.region1Letter);
-    const region2 = region2ForCounty(ownRegion1, filledCounty.firstSuffix);
-    const firstCode = fullCodes(ownRegion1, region2)[0];
-    const codeText = plateCode ?? firstCode;
-    const isCapital = capitalIndex.has(filledCode);
-    pushSeat(filledCounty, {
-      selected: true,
-      capital: isCapital,
-      markerExtent: 9,
-      codeText,
-      fullText: `${countySeat(region2)} (${codeText})`,
-    });
-  }
-  for (const capital of map.capitals) {
-    const id = countyCode(capital);
-    if (id === filledCode) {
-      continue;
+  const seatAreasFor = (mapPx: number): SeatLabelArea[] => {
+    const seatAreas: SeatLabelArea[] = [];
+    const pushSeat = (
+      county: CountryMapCounty,
+      opts: {
+        selected: boolean;
+        capital: boolean;
+        markerExtent: number;
+        codeText: string;
+        fullText: string;
+      },
+    ): void => {
+      seatAreas.push({
+        id: countyCode(county),
+        x: county.label.x,
+        y: county.label.y,
+        radius: 0,
+        fullText: opts.fullText,
+        codeText: opts.codeText,
+        selected: opts.selected,
+        capital: opts.capital,
+        markerExtent: opts.markerExtent,
+        registryIndex: capitalIndex.get(countyCode(county)),
+      });
+    };
+
+    if (filledCounty !== undefined && filledCode !== undefined) {
+      const ownRegion1 = region1ByLetter(filledCounty.region1Letter);
+      const region2 = region2ForCounty(ownRegion1, filledCounty.firstSuffix);
+      const firstCode = fullCodes(ownRegion1, region2)[0];
+      const codeText = plateCode ?? firstCode;
+      const isCapital = capitalIndex.has(filledCode);
+      pushSeat(filledCounty, {
+        selected: true,
+        capital: isCapital,
+        markerExtent: RING_EXTENT_PX,
+        codeText,
+        fullText: seatIsCityCounty(region2)
+          ? codeText
+          : `${countySeat(region2)} (${codeText})`,
+      });
     }
-    const ownRegion1 = region1ByLetter(capital.region1Letter);
-    const region2 = region2ForCounty(ownRegion1, capital.firstSuffix);
-    const codeText = fullCodes(ownRegion1, region2)[0];
-    pushSeat(capital, {
-      selected: false,
-      capital: true,
-      markerExtent: 7,
-      codeText,
-      fullText: `${countySeat(region2)} (${codeText})`,
-    });
-  }
+    for (const capital of map.capitals) {
+      const id = countyCode(capital);
+      if (id === filledCode) {
+        continue;
+      }
+      const ownRegion1 = region1ByLetter(capital.region1Letter);
+      const region2 = region2ForCounty(ownRegion1, capital.firstSuffix);
+      const codeText = fullCodes(ownRegion1, region2)[0];
+      pushSeat(capital, {
+        selected: false,
+        capital: true,
+        markerExtent: capitalCompact(capital, mapPx)
+          ? COMPACT_EXTENT_PX
+          : CAPITAL_EXTENT_PX,
+        codeText,
+        fullText: `${countySeat(region2)} (${codeText})`,
+      });
+    }
+    return seatAreas;
+  };
 
   const countryOptions = {
     capitalOrder: 'shortest-full' as const,
     horizontalClamp: true,
   };
-  const narrowTiers = placeSeatLabels(seatAreas, map.viewBox, COUNTRY_NARROW, {
-    ...countryOptions,
-    mapMarginPx: COUNTRY_NARROW_MAP_MARGIN_PX,
-  });
-  const wideTiers = placeSeatLabels(seatAreas, map.viewBox, COUNTRY_WIDE, {
+  const narrowAreas = seatAreasFor(COUNTRY_NARROW.mapPx);
+  const wideAreas = seatAreasFor(COUNTRY_WIDE.mapPx);
+  const narrowTiers = placeCountryLabels(
+    narrowAreas,
+    map.viewBox,
+    COUNTRY_NARROW,
+    {
+      ...countryOptions,
+      mapMarginPx: COUNTRY_NARROW_MAP_MARGIN_PX,
+    },
+  );
+  const wideTiers = placeCountryLabels(wideAreas, map.viewBox, COUNTRY_WIDE, {
     ...countryOptions,
     mapMarginPx: 0,
   });
-  const seatById = new Map(seatAreas.map((area) => [area.id, area]));
+  const seatById = new Map(wideAreas.map((area) => [area.id, area]));
 
   const areas: MapArea[] = map.counties.map((row) => {
     const ownRegion1 = region1ByLetter(row.region1Letter);
@@ -375,9 +411,15 @@ export function countryMapView(
         positions: { narrow: narrow.position, wide: wide.position },
         forced: { narrow: narrow.forced, wide: wide.forced },
         slideDx: { narrow: narrow.slideDx, wide: wide.slideDx },
-        ...(seat?.markerExtent === undefined
+        ...(narrow.markerExtent === undefined || wide.markerExtent === undefined
           ? {}
-          : { markerExtent: seat.markerExtent }),
+          : {
+              markerExtents: {
+                narrow: narrow.markerExtent,
+                wide: wide.markerExtent,
+              },
+            }),
+        codeOnly: false,
       },
       heading: countyHeading(region2),
       codes,
@@ -390,7 +432,14 @@ export function countryMapView(
 
   const capitalMarkers = map.capitals
     .filter((capital) => countyCode(capital) !== filledCode)
-    .map((capital) => ({ x: capital.label.x, y: capital.label.y }));
+    .map((capital) => ({
+      x: capital.label.x,
+      y: capital.label.y,
+      compact: {
+        narrow: capitalCompact(capital, COUNTRY_NARROW.mapPx),
+        wide: capitalCompact(capital, COUNTRY_WIDE.mapPx),
+      },
+    }));
 
   return {
     viewBox: map.viewBox,

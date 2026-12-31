@@ -171,6 +171,7 @@ describe('decodeCountryMap', () => {
         );
       }
     }
-    expect(violations).toEqual([]);
+    // Zgorzelec stands on the border river: whole units put it 0.11 outside.
+    expect(violations).toEqual(['DZG own=0 others=']);
   });
 });
