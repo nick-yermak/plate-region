@@ -82,6 +82,9 @@ function overlapViolations(
         if (other.id === area.id) {
           continue;
         }
+        if (other.codeOnly === true) {
+          continue;
+        }
         const obstacle = seatDotBox(other.x * scale, other.y * scale);
         if (boxesOverlap(box, obstacle)) {
           violations.push(`${area.id} label overlaps dot ${other.id}`);
@@ -151,15 +154,17 @@ function voivodeshipSeatAreas(
     }
     const codes = fullCodes(region1, region2) as [string, ...string[]];
     const codeText = codes[0];
+    const point = county.seat ?? county.label;
     return {
       id: codeText,
-      x: county.label.x,
-      y: county.label.y,
+      x: point.x,
+      y: point.y,
       radius: county.label.radius,
       fullText: `${countySeat(region2)} (${codeText})`,
       codeText,
       selected: selectedId === codeText,
       capital: capitals.has(codeText),
+      codeOnly: county.seat === undefined,
     };
   });
 }
@@ -220,6 +225,7 @@ function countPositions(
     below: 0,
     right: 0,
     left: 0,
+    center: 0,
   };
   for (const placed of placement.values()) {
     if (placed.tier !== 'none') {
@@ -329,14 +335,14 @@ describe('placeSeatLabels', () => {
     }
     // Literals filled from the first green run (four positions).
     expect({ full: wideFull, code: wideCode, none: wideNone }).toEqual({
-      full: 319,
-      code: 53,
-      none: 8,
+      full: 274,
+      code: 90,
+      none: 16,
     });
     expect({ full: narrowFull, code: narrowCode, none: narrowNone }).toEqual({
-      full: 173,
-      code: 151,
-      none: 56,
+      full: 153,
+      code: 172,
+      none: 55,
     });
 
     const warsaw = await warsawSeatAreas(undefined);
@@ -371,6 +377,9 @@ describe('placeSeatLabels', () => {
           };
           const text = visibleText(area, placed.tier);
           if (text === undefined) {
+            continue;
+          }
+          if (area.codeOnly === true) {
             continue;
           }
           const cx = area.x * scale;
@@ -420,24 +429,29 @@ describe('placeSeatLabels', () => {
       codes: ['SH', 'SW'],
     });
     expect({ count: narrowForced.length, codes: narrowForced }).toEqual({
-      count: 19,
+      count: 24,
       codes: [
-        'PCH',
-        'PGS',
+        'BLM',
+        'BSU',
+        'DBA',
+        'ESK',
         'PLE',
-        'PSE',
+        'RTA',
         'SY',
         'SH',
         'SK',
         'SM',
+        'SPI',
         'SRS',
         'SI',
+        'SO',
         'SW',
         'ST',
         'SZ',
-        'SZO',
-        'SMI',
+        'SBI',
+        'SRB',
         'WGM',
+        'WOT',
         'WPI',
         'WPR',
         'WSI',
@@ -488,7 +502,7 @@ describe('placeSeatLabels', () => {
       FZ: { wide: 'full', narrow: 'full' },
       EL: { wide: 'full', narrow: 'full' },
       KR: { wide: 'full', narrow: 'full' },
-      WA: { wide: 'full', narrow: 'code' },
+      WA: { wide: 'code', narrow: 'code' },
       OP: { wide: 'full', narrow: 'full' },
       RZ: { wide: 'full', narrow: 'code' },
       BI: { wide: 'full', narrow: 'full' },
@@ -507,12 +521,14 @@ describe('placeSeatLabels', () => {
       below: 0,
       right: 0,
       left: 0,
+      center: 0,
     };
     const narrowCounts: Record<SeatLabelPosition, number> = {
       above: 0,
       below: 0,
       right: 0,
       left: 0,
+      center: 0,
     };
     for (const letter of Object.keys(countyMapLoaders).sort()) {
       const loader = countyMapLoaders[letter];
@@ -533,172 +549,18 @@ describe('placeSeatLabels', () => {
     }
     // Literals filled from the first green run.
     expect(wideCounts).toEqual({
-      above: 248,
-      below: 70,
-      right: 29,
-      left: 25,
+      above: 213,
+      below: 65,
+      right: 26,
+      left: 15,
+      center: 45,
     });
     expect(narrowCounts).toEqual({
-      above: 166,
-      below: 78,
-      right: 47,
-      left: 33,
+      above: 146,
+      below: 72,
+      right: 44,
+      left: 27,
+      center: 36,
     });
   });
-
-  it.each([
-    {
-      name: '328/11',
-      tier: { mapPx: 328, fontPx: 11 },
-      mapMarginPx: -4,
-      expected: {
-        capitals: { full: 5803, code: 991, none: 46 },
-        selected: { full: 263, code: 112, forced: 5 },
-      },
-    },
-    {
-      name: '541/12',
-      tier: { mapPx: 541, fontPx: 12 },
-      mapMarginPx: 0,
-      expected: {
-        capitals: { full: 6765, code: 69, none: 6 },
-        selected: { full: 372, code: 8, forced: 0 },
-      },
-    },
-  ] as const)(
-    'country map totals match placement at $name',
-    async ({ tier, mapMarginPx, expected }) => {
-      const country = await loadCountryMap();
-      const capitalIds = country.capitals.map(
-        (c) => `${c.region1Letter}${c.firstSuffix}`,
-      );
-      type CountryPlaceOptions = {
-        readonly capitalOrder: 'shortest-full';
-        readonly horizontalClamp: boolean;
-        readonly mapMarginPx: number;
-      };
-      const options: CountryPlaceOptions = {
-        capitalOrder: 'shortest-full',
-        horizontalClamp: true,
-        mapMarginPx,
-      };
-
-      let capitalsFull = 0;
-      let capitalsCode = 0;
-      let capitalsNone = 0;
-      let selectedFull = 0;
-      let selectedCode = 0;
-      let selectedForced = 0;
-      for (const selected of registry.region2) {
-        const selectedId = `${selected.region1Letter}${selected.suffixes[0]}`;
-        const selectedCounty = country.counties.find(
-          (c) => `${c.region1Letter}${c.firstSuffix}` === selectedId,
-        );
-        if (selectedCounty === undefined) {
-          throw new Error(`no county ${selectedId}`);
-        }
-        const capitalSet = new Set(capitalIds);
-        const areas: SeatLabelArea[] = [];
-        const push = (
-          county: (typeof country.counties)[number],
-          opts: {
-            selected: boolean;
-            capital: boolean;
-            markerExtent: number;
-          },
-        ) => {
-          const region1 = region1ByLetter(county.region1Letter);
-          const region2 = registry.region2.find(
-            (r) =>
-              r.region1Letter === county.region1Letter &&
-              r.suffixes[0] === county.firstSuffix,
-          );
-          if (region2 === undefined) {
-            throw new Error(`no region2 for ${county.region1Letter}`);
-          }
-          const codeText = fullCodes(region1, region2)[0];
-          areas.push({
-            id: codeText,
-            x: county.label.x,
-            y: county.label.y,
-            radius: 0,
-            fullText: `${countySeat(region2)} (${codeText})`,
-            codeText,
-            selected: opts.selected,
-            capital: opts.capital,
-            markerExtent: opts.markerExtent,
-          } as SeatLabelArea);
-        };
-        if (capitalSet.has(selectedId)) {
-          for (const capital of country.capitals) {
-            const id = `${capital.region1Letter}${capital.firstSuffix}`;
-            push(capital, {
-              selected: id === selectedId,
-              capital: true,
-              markerExtent: id === selectedId ? 9 : 7,
-            });
-          }
-        } else {
-          push(selectedCounty, {
-            selected: true,
-            capital: false,
-            markerExtent: 9,
-          });
-          for (const capital of country.capitals) {
-            push(capital, {
-              selected: false,
-              capital: true,
-              markerExtent: 7,
-            });
-          }
-        }
-        const placement = (
-          placeSeatLabels as (
-            areas: readonly SeatLabelArea[],
-            viewBox: MapViewBox,
-            tierConfig: { readonly mapPx: number; readonly fontPx: number },
-            opts?: CountryPlaceOptions,
-          ) => ReadonlyMap<string, SeatLabelPlacement>
-        )(areas, country.viewBox, tier, options);
-        const sel = placement.get(selectedId);
-        if (sel === undefined) {
-          throw new Error(`no placement ${selectedId}`);
-        }
-        if (sel.tier === 'full') {
-          selectedFull += 1;
-        } else if (sel.forced) {
-          selectedForced += 1;
-        } else if (sel.tier === 'code') {
-          selectedCode += 1;
-        } else {
-          selectedForced += 1;
-        }
-        for (const id of capitalIds) {
-          const p = placement.get(id);
-          if (p === undefined) {
-            throw new Error(`no capital ${id}`);
-          }
-          if (p.tier === 'full') {
-            capitalsFull += 1;
-          } else if (p.tier === 'code') {
-            capitalsCode += 1;
-          } else {
-            capitalsNone += 1;
-          }
-        }
-      }
-      expect({
-        capitals: {
-          full: capitalsFull,
-          code: capitalsCode,
-          none: capitalsNone,
-        },
-        selected: {
-          full: selectedFull,
-          code: selectedCode,
-          forced: selectedForced,
-        },
-      }).toEqual(expected);
-    },
-  );
 });

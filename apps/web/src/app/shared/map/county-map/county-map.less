@@ -160,6 +160,38 @@ svg[role='img'] {
   stroke: none;
 }
 
+.capital-compact {
+  display: none;
+  fill: var(--pr-text);
+  stroke: var(--pr-map-land);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+@media (width < 768px) {
+  .compact-narrow .capital-marker-halo,
+  .compact-narrow .capital-marker,
+  .compact-narrow .capital-marker-dot {
+    display: none;
+  }
+
+  .compact-narrow .capital-compact {
+    display: inline;
+  }
+}
+
+@media (width >= 768px) {
+  .compact-wide .capital-marker-halo,
+  .compact-wide .capital-marker,
+  .compact-wide .capital-marker-dot {
+    display: none;
+  }
+
+  .compact-wide .capital-compact {
+    display: inline;
+  }
+}
+
 .voivodeship-button {
   position: absolute;
   inset: 0;

@@ -440,7 +440,7 @@ describe('CountyMapComponent', () => {
     expect(root.querySelectorAll('circle.marker')).toHaveLength(1);
   });
 
-  it('draws one seat dot per area when view.dots is true', async () => {
+  it('draws one seat dot per town when view.dots is true', async () => {
     const map = await countyMapLoaders['D']();
     const region1 = registry.region1.find(
       (region) => region.letters[0] === 'D',
@@ -467,8 +467,40 @@ describe('CountyMapComponent', () => {
     fixture.componentRef.setInput('view', view);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelectorAll('circle.seat-dot')).toHaveLength(
-      view.areas.length,
+    expect(view.areas).toHaveLength(30);
+    expect(root.querySelectorAll('circle.seat-dot')).toHaveLength(26);
+  });
+
+  it('marks a capital that touches the ring as compact at both widths', async () => {
+    const country = await loadCountryMap();
+    const region1 = registry.region1.find(
+      (region) => region.letters[0] === 'S',
     );
+    if (region1 === undefined) {
+      throw new Error('no region1 S');
+    }
+    await TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [
+        CountyMapComponent,
+        TranslocoTestingModule.forRoot(TRANSLOCO_TESTING),
+      ],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CountyMapComponent);
+    fixture.componentRef.setInput(
+      'view',
+      countryMapView(country, 'en', {
+        region1,
+        filled: region2ByName('Siemianowice Śląskie', 'S'),
+      }),
+    );
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.compact-narrow.compact-wide')).toHaveLength(
+      1,
+    );
+    expect(root.querySelectorAll('.compact-narrow')).toHaveLength(1);
+    expect(root.querySelectorAll('.compact-wide')).toHaveLength(1);
   });
 });

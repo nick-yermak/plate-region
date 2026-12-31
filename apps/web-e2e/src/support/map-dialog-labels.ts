@@ -64,7 +64,10 @@ export async function labelGeometryViolations(page: Page): Promise<string[]> {
     if (seatsRoot === null) {
       return ['missing svg.labels'];
     }
-    const seats = new Map<string, { id: string; dot: Rect; labels: Rect[] }>();
+    const seats = new Map<
+      string,
+      { id: string; dot: Rect | undefined; labels: Rect[] }
+    >();
     for (const child of Array.from(seatsRoot.children)) {
       const areaId = child.getAttribute('data-area-id');
       if (areaId === null) {
@@ -74,7 +77,12 @@ export async function labelGeometryViolations(page: Page): Promise<string[]> {
         child instanceof SVGCircleElement &&
         child.classList.contains('seat-dot')
       ) {
-        seats.set(areaId, { id: areaId, dot: toRect(child), labels: [] });
+        const existing = seats.get(areaId);
+        if (existing === undefined) {
+          seats.set(areaId, { id: areaId, dot: toRect(child), labels: [] });
+        } else {
+          existing.dot = toRect(child);
+        }
         continue;
       }
       if (
@@ -82,9 +90,10 @@ export async function labelGeometryViolations(page: Page): Promise<string[]> {
         child.classList.contains('seat-label') &&
         getComputedStyle(child).display !== 'none'
       ) {
-        const seat = seats.get(areaId);
+        let seat = seats.get(areaId);
         if (seat === undefined) {
-          return [`label without seat-dot for ${areaId}`];
+          seat = { id: areaId, dot: undefined, labels: [] };
+          seats.set(areaId, seat);
         }
         // Forced selected codes may sit on a foreign tip (G1).
         if (child.getAttribute('data-forced') === 'true') {
@@ -97,14 +106,14 @@ export async function labelGeometryViolations(page: Page): Promise<string[]> {
     const visibleLabels: { seatId: string; box: Rect }[] = [];
     for (const seat of seats.values()) {
       for (const box of seat.labels) {
-        if (overlap(box, seat.dot)) {
+        if (seat.dot !== undefined && overlap(box, seat.dot)) {
           violations.push(`${seat.id} label overlaps own dot`);
         }
         for (const other of seats.values()) {
           if (other.id === seat.id) {
             continue;
           }
-          if (overlap(box, other.dot)) {
+          if (other.dot !== undefined && overlap(box, other.dot)) {
             violations.push(`${seat.id} label overlaps ${other.id}`);
           }
         }

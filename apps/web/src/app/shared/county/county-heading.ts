@@ -95,3 +95,11 @@ export function countyHeading(
     params: { seat, name: region2.name },
   };
 }
+
+/** A land county whose seat is a city county of the same voivodeship. */
+export function seatIsCityCounty(region2: Region2): boolean {
+  return (
+    region2.kind === 'land' &&
+    sharedSeats(region2.region1Letter).has(countySeat(region2))
+  );
+}

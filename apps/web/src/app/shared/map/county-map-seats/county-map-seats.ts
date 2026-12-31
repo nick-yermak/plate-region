@@ -19,25 +19,26 @@ export class CountyMapSeatsComponent {
       .areas.filter(
         (area) =>
           area.label.tiers.narrow !== 'none' ||
-          area.label.tiers.wide !== 'none',
+          area.label.tiers.wide !== 'none' ||
+          (showDots && !area.label.codeOnly),
       )
       .map((area) => ({
         id: area.id,
         x: `${(area.label.x / width) * 100}%`,
         y: `${(area.label.y / height) * 100}%`,
-        showDot: showDots,
+        showDot: showDots && !area.label.codeOnly,
         narrowText: seatTierText(area.label.tiers.narrow, area),
         wideText: seatTierText(area.label.tiers.wide, area),
         narrowForced: area.label.forced.narrow,
         wideForced: area.label.forced.wide,
         narrowSvg: seatLabelSvgAttrs(
           area.label.positions.narrow,
-          area.label.markerExtent,
+          area.label.markerExtents?.narrow,
           area.label.slideDx.narrow,
         ),
         wideSvg: seatLabelSvgAttrs(
           area.label.positions.wide,
-          area.label.markerExtent,
+          area.label.markerExtents?.wide,
           area.label.slideDx.wide,
         ),
       }));
