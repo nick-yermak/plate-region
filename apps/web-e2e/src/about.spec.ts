@@ -36,7 +36,7 @@ test('about-sections-visible', { tag: '@desktop' }, async ({ page }) => {
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(HEADINGS_EN);
   await expect(main.getByText('KR 12345', { exact: true })).toBeVisible();
-  await expect(main.getByText('Legal state as of 2026-10-05.')).toBeVisible();
+  await expect(main.getByText('Legal state as of 2026-12-31.')).toBeVisible();
   await expect(main.getByText('Państwowy Rejestr Granic (PRG)')).toBeVisible();
   await expect(main.getByText('DINish Condensed 4.007')).toBeVisible();
   await expect(main.getByText('Inter 4.1')).toBeVisible();
@@ -102,6 +102,6 @@ test('about-i18n-switch', { tag: '@desktop' }, async ({ page }) => {
 
   await page.getByRole('button', { name: 'Polski' }).click();
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(HEADINGS_PL);
-  await expect(main.getByText('Stan prawny na 2026-10-05.')).toBeVisible();
+  await expect(main.getByText('Stan prawny na 2026-12-31.')).toBeVisible();
   await expect(main.getByText('How to read a plate')).toHaveCount(0);
 });

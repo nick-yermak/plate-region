@@ -109,7 +109,7 @@ const PATCHES: readonly Patch[] = [
 ];
 
 const PROVENANCE: Provenance = {
-  legalStateDate: '2026-10-05',
+  legalStateDate: '2026-12-31',
   sources: [
     { act: 'Dz.U. 2024 poz. 1709', provision: 'załącznik nr 13' },
     { act: 'Dz.U. 2025 poz. 939', provision: '§ 1 pkt 4' },
